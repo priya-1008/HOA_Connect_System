@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
@@ -34,17 +35,17 @@ const SystemNotification = () => {
   const [search, setSearch] = useState("");
 
   const { data: announcements } = useFetch(
-    "http://localhost:5000/superadmin/getnotifications"
+    `${API_BASE_URL}/superadmin/getnotifications`
   );
 
   const token = localStorage.getItem("token");
 
-  // 🔥 FIXED: FETCH COMMUNITIES PROPERLY
+  // ðŸ”¥ FIXED: FETCH COMMUNITIES PROPERLY
   useEffect(() => {
     const fetchCommunities = async () => {
       try {
         const res = await api.get(
-          "http://localhost:5000/superadmin/getcommunities",
+          `${API_BASE_URL}/superadmin/getcommunities`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
 
@@ -91,7 +92,7 @@ const SystemNotification = () => {
       };
 
       await api.post(
-        "http://localhost:5000/superadmin/addnotifications",
+        `${API_BASE_URL}/superadmin/addnotifications`,
         body,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -166,7 +167,7 @@ const SystemNotification = () => {
               />
             </div>
 
-            {/* 🔥 FIXED: COMMUNITY DROPDOWN */}
+            {/* ðŸ”¥ FIXED: COMMUNITY DROPDOWN */}
             <select
               className={`p-3 rounded border ${
                 darkMode
@@ -230,7 +231,7 @@ const SystemNotification = () => {
                     className="border-b border-teal-100 pb-2 flex flex-col gap-1"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">📢</span>
+                      <span className="text-xl">ðŸ“¢</span>
                       <span className="font-semibold">
                         {n.title}{" "}
                         {/* FIXED COMMUNITY NAME DISPLAY */}

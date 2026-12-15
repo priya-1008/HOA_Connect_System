@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -27,7 +28,7 @@ const Notifications = () => {
     if (!token) return navigate("/login");
     setLoading(true);
     axios
-      .get("http://localhost:5000/resident/getnotification", {
+      .get(`${API_BASE_URL}/resident/getnotification`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setNotifications(res.data?.notifications || []))

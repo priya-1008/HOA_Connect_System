@@ -1,14 +1,17 @@
 const Complaint = require('../../models/Complaint');
 const Payment = require('../../models/Payment');
-const Amenity = require('../../models/Amenity');
+const Community = require('../../models/Community');
 
 exports.getAnalytics = async (req, res) => {
   try {
-    const community = req.user.community;
-    const complaints = await Complaint.countDocuments({ community });
-    const payments = await Payment.find({ community });
+    const communityId = req.user.community;
+    const complaints = await Complaint.countDocuments({ community: communityId });
+    const payments = await Payment.find({ community: communityId });
     const totalCollected = payments.reduce((sum, p) => (p.status === 'completed' ? sum + p.amount : sum), 0);
-    const availableAmenities = await Amenity.countDocuments({ community, status: 'available' });
+    const community = await Community.findById(communityId).populate('amenities');
+    const availableAmenities = (community?.amenities || []).filter(
+      (a) => a.isActive && a.maintenanceStatus === 'available'
+    ).length;
 
     res.json({ complaints, totalCollected, availableAmenities });
   } catch (err) {

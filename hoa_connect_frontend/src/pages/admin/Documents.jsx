@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -20,7 +21,7 @@ const Documents = () => {
     const fetchDocs = async () => {
       setLoading(true);
       try {
-        const res = await axios.get("http://localhost:5000/hoaadmin/getdocuments", {
+        const res = await axios.get(`${API_BASE_URL}/hoaadmin/getdocuments`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setDocuments(res.data.documents || []);
@@ -65,7 +66,7 @@ const Documents = () => {
     data.append("file", file);
 
     try {
-      const res = await axios.post("http://localhost:5000/hoaadmin/upload", data, {
+      const res = await axios.post(`${API_BASE_URL}/hoaadmin/upload`, data, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
@@ -91,7 +92,7 @@ const Documents = () => {
 
     setLoading(true);
     try {
-      await axios.delete(`http://localhost:5000/hoaadmin/deletedocument/${id}`, {
+      await axios.delete(`${API_BASE_URL}/hoaadmin/deletedocument/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSuccess("Document deleted.");

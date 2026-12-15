@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -25,7 +26,7 @@ const Register = () => {
     setError("");
 
     try {
-      const response = await axios.post("http://localhost:5000/auth/register", form);
+      const response = await axios.post(`${API_BASE_URL}/auth/register`, form);
       if (response.data) {
         alert("Registration successful! Please login.");
         navigate("/login");

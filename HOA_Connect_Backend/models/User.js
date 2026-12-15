@@ -13,6 +13,8 @@ const UserSchema = new mongoose.Schema({
   houseNumber: { type: String },
   community: { type: mongoose.Schema.Types.ObjectId, ref: 'Community'}, // Links to Community.communityId
   isResident: { type: Boolean, default: false },
+  resetOtpHash: { type: String },
+  resetOtpExpires: { type: Date },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

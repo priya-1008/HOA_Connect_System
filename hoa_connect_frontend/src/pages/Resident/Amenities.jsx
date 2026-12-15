@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -21,7 +22,7 @@ const Amenities = () => {
     setLoading(true);
 
     axios
-      .get("http://localhost:5000/resident/getamenitiesbyresident", {
+      .get(`${API_BASE_URL}/resident/getamenitiesbyresident`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -31,13 +32,13 @@ const Amenities = () => {
       .finally(() => setLoading(false));
   }, [navigate, success]);
 
-  // 🔥 NEW USE EFFECT TO LOAD USER BOOKINGS
+  // ðŸ”¥ NEW USE EFFECT TO LOAD USER BOOKINGS
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
     axios
-      .get("http://localhost:5000/resident/getmybookamenity", {
+      .get(`${API_BASE_URL}/resident/getmybookamenity`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -61,7 +62,7 @@ const Amenities = () => {
       setBookingLoading(true);
 
       const res = await axios.post(
-        "http://localhost:5000/resident/bookamenity",
+        `${API_BASE_URL}/resident/bookamenity`,
         {
           amenityId: selectedAmenity._id,
           bookingDate,
@@ -179,7 +180,7 @@ const Amenities = () => {
             </div>
           </section>
 
-          {/* ★★★★★ NEW SECTION: SHOW MY BOOKINGS TABLE ★★★★★ */}
+          {/* â˜…â˜…â˜…â˜…â˜… NEW SECTION: SHOW MY BOOKINGS TABLE â˜…â˜…â˜…â˜…â˜… */}
           <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 mb-10">
             <h3 className="text-3xl font-extrabold text-center text-emerald-900 dark:text-emerald-100 mb-7">
               My Booked Amenities

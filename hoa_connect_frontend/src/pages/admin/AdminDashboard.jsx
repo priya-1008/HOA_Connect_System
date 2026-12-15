@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -35,7 +36,7 @@ const Dashboard = () => {
     const token = localStorage.getItem("token");
     if (!token) navigate("/login");
 
-    axios.get("http://localhost:5000/hoaadmin/dashboard", {
+    axios.get(`${API_BASE_URL}/hoaadmin/dashboard`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -80,14 +81,14 @@ const Dashboard = () => {
             <StatCard title="Complaints" value={data.complaints} color="text-red-600" icon={ClipboardDocumentListIcon} />
             <StatCard title="Announcements" value={data.announcements} color="text-orange-500" icon={MegaphoneIcon} />
             <StatCard title="Amenities" value={data.amenities} color="text-teal-600" icon={CalendarDaysIcon} />
-            <StatCard title="Total Payments" value={`₹${data.totalPayments.toLocaleString()}`} color="text-emerald-600" icon={CurrencyDollarIcon} />
+            <StatCard title="Total Payments" value={`â‚¹${data.totalPayments.toLocaleString()}`} color="text-emerald-600" icon={CurrencyDollarIcon} />
           </section>
 
           <section className="px-10 mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-20">
             
             {/* 1. Monthly Revenue Collection (Area Chart) */}
             <div className="bg-white/60 backdrop-blur-md border border-gray-300 rounded-2xl p-6 shadow-xl lg:col-span-2">
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Monthly Revenue Trend (₹)</h3>
+              <h3 className="text-xl font-bold text-gray-800 mb-4">Monthly Revenue Trend (â‚¹)</h3>
               <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={monthlyPayments}>

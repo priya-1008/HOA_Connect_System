@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -37,7 +38,7 @@ const Dashboard = () => {
     if (!token) navigate("/login");
 
     axios
-      .get("http://localhost:5000/resident/dashboard/counts", {
+      .get(`${API_BASE_URL}/resident/dashboard/counts`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setData(res.data))

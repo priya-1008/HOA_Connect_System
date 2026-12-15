@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -42,7 +43,7 @@ const ResidentPayment = () => {
     if (!token) return navigate("/login");
 
     axios
-      .get("http://localhost:5000/resident/getmyprofile", {
+      .get(`${API_BASE_URL}/resident/getmyprofile`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -56,7 +57,7 @@ const ResidentPayment = () => {
 
   const fetchPayments = () => {
     axios
-      .get("http://localhost:5000/resident/getpaymenthistory", {
+      .get(`${API_BASE_URL}/resident/getpaymenthistory`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setPayments(res.data.payments))
@@ -77,7 +78,7 @@ const ResidentPayment = () => {
 
     try {
       const res = await axios.post(
-        "http://localhost:5000/resident/payment/initiate",
+        `${API_BASE_URL}/resident/payment/initiate`,
         {
           ...form,
           userId: user._id,
@@ -98,7 +99,7 @@ const ResidentPayment = () => {
   const completePayment = async () => {
     try {
       await axios.put(
-        `http://localhost:5000/resident/payment/${transaction.paymentId}/success`,
+        `${API_BASE_URL}/resident/payment/${transaction.paymentId}/success`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -114,7 +115,7 @@ const ResidentPayment = () => {
   const downloadReceipt = async (transactionId) => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/resident/payment/receipt/${transactionId}`,
+        `${API_BASE_URL}/resident/payment/receipt/${transactionId}`,
         {
           responseType: "blob",
           headers: { Authorization: `Bearer ${token}` },
@@ -148,7 +149,7 @@ const ResidentPayment = () => {
         <div className="absolute inset-0 bg-black/40" />
 
         <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          {/* PAYMENT FORM — Bigger Width */}
+          {/* PAYMENT FORM â€” Bigger Width */}
           <div
             className="w-full max-w-3xl bg-emerald-100/50 dark:bg-emerald-900/70 dark:border-emerald-800
                     backdrop-blur-lg p-10 rounded-2xl shadow-xl mb-10"
@@ -212,7 +213,7 @@ const ResidentPayment = () => {
                 </h3>
 
                 <p>
-                  <strong>Amount:</strong> ₹{form.amount}
+                  <strong>Amount:</strong> â‚¹{form.amount}
                 </p>
                 <p>
                   <strong>Bill Type:</strong> {form.billType}
@@ -287,7 +288,7 @@ const ResidentPayment = () => {
                       className="odd:bg-white even:bg-emerald-100/40"
                     >
                       <td className="px-4 text-black py-3">{p.transactionId}</td>
-                      <td className="px-4 text-black py-3">₹{p.amount}</td>
+                      <td className="px-4 text-black py-3">â‚¹{p.amount}</td>
                       <td className="px-4 text-black py-3">{p.billType}</td>
                       <td className="px-4 text-black py-3">{p.status}</td>
                       <td className="px-4 text-black py-3">

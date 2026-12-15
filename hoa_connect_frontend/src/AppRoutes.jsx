@@ -1,10 +1,13 @@
-// export default AppRoutes;
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 
-// Super Admin Pages
+// Public / Auth Pages
 import Login from "./pages/Login";
+import ChangePassword from "./pages/ChangePassword";
+import Register from "./pages/Resident/Register";
+
+// Super Admin Pages
 import Dashboard from "./pages/superadmin/Dashboard";
 import ManageCommunities from "./pages/superadmin/ManageCommunities";
 import ManageAmenities from "./pages/superadmin/ManageAmenities";
@@ -31,20 +34,17 @@ import AddComplaints from "./pages/Resident/Complaints";
 import AddDocuments from "./pages/Resident/Documents";
 import ViewPolls from "./pages/Resident/Polls";
 import ViewNotifications from "./pages/Resident/ViewNotification";
-import ResidentRegister from "./pages/Resident/Register";
 import AttendMeetings from "./pages/Resident/Meetings";
 import Profile from "./pages/Resident/Profile";
-import Register from "./pages/Resident/Register";
-import ChangePaasword from "./pages/ChangePassword";
 
 const AppRoutes = () => (
   <Routes>
-    {/* Public Route */}
+    {/* Public Routes */}
     <Route path="/" element={<Register />} />
     <Route path="/login" element={<Login />} />
-    <Route path="/forgot-password" element={<ChangePaasword />} />
+    <Route path="/forgot-password" element={<ChangePassword />} />
 
-    {/* Private Routes */}
+    {/* Super Admin Routes */}
     <Route
       path="/dashboard"
       element={
@@ -56,7 +56,7 @@ const AppRoutes = () => (
     <Route
       path="/manage-communities"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="superadmin">
           <ManageCommunities />
         </PrivateRoute>
       }
@@ -64,7 +64,7 @@ const AppRoutes = () => (
     <Route
       path="/manage-amenities"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="superadmin">
           <ManageAmenities />
         </PrivateRoute>
       }
@@ -72,13 +72,13 @@ const AppRoutes = () => (
     <Route
       path="/notifications"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="superadmin">
           <SystemNotification />
         </PrivateRoute>
       }
     />
 
-    {/*  HOA Admin Routes */}
+    {/* HOA Admin Routes */}
     <Route
       path="/admin-dashboard"
       element={
@@ -90,7 +90,7 @@ const AppRoutes = () => (
     <Route
       path="/track-payments"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Payments />
         </PrivateRoute>
       }
@@ -98,7 +98,7 @@ const AppRoutes = () => (
     <Route
       path="/residents"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Residents />
         </PrivateRoute>
       }
@@ -106,7 +106,7 @@ const AppRoutes = () => (
     <Route
       path="/announcements"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Announcements />
         </PrivateRoute>
       }
@@ -114,7 +114,7 @@ const AppRoutes = () => (
     <Route
       path="/complaints"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Complaints />
         </PrivateRoute>
       }
@@ -122,7 +122,7 @@ const AppRoutes = () => (
     <Route
       path="/amenities"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Amenities />
         </PrivateRoute>
       }
@@ -130,7 +130,7 @@ const AppRoutes = () => (
     <Route
       path="/documents"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Documents />
         </PrivateRoute>
       }
@@ -138,7 +138,7 @@ const AppRoutes = () => (
     <Route
       path="/meetings"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Meetings />
         </PrivateRoute>
       }
@@ -146,7 +146,7 @@ const AppRoutes = () => (
     <Route
       path="/polls"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Polls />
         </PrivateRoute>
       }
@@ -154,13 +154,13 @@ const AppRoutes = () => (
     <Route
       path="/notification"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="admin">
           <Notification />
         </PrivateRoute>
       }
     />
 
-    {/*  HOA Resident Routes */}
+    {/* HOA Resident Routes */}
     <Route
       path="/resident-dashboard"
       element={
@@ -172,7 +172,7 @@ const AppRoutes = () => (
     <Route
       path="/add-payments"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <AddPayment />
         </PrivateRoute>
       }
@@ -180,7 +180,7 @@ const AppRoutes = () => (
     <Route
       path="/view-announcements"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <DisplayAnnouncement />
         </PrivateRoute>
       }
@@ -188,7 +188,7 @@ const AppRoutes = () => (
     <Route
       path="/add-complaints"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <AddComplaints />
         </PrivateRoute>
       }
@@ -196,7 +196,7 @@ const AppRoutes = () => (
     <Route
       path="/use-amenities"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <UseAmenities />
         </PrivateRoute>
       }
@@ -204,7 +204,7 @@ const AppRoutes = () => (
     <Route
       path="/add-documents"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <AddDocuments />
         </PrivateRoute>
       }
@@ -212,7 +212,7 @@ const AppRoutes = () => (
     <Route
       path="/attend-meetings"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <AttendMeetings />
         </PrivateRoute>
       }
@@ -220,7 +220,7 @@ const AppRoutes = () => (
     <Route
       path="/view-polls"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <ViewPolls />
         </PrivateRoute>
       }
@@ -228,22 +228,21 @@ const AppRoutes = () => (
     <Route
       path="/view-notification"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <ViewNotifications />
         </PrivateRoute>
       }
     />
-
     <Route
       path="/profile"
       element={
-        <PrivateRoute>
+        <PrivateRoute requiredRole="resident">
           <Profile />
         </PrivateRoute>
       }
     />
 
-    {/* Redirect any unknown route to login */}
+    {/* Redirect any unknown route */}
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 );

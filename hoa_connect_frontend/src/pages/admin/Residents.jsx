@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useMemo } from "react";
+﻿import React, { useEffect, useState, useMemo } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react"; 
@@ -14,14 +15,14 @@ const Residents = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   
-  // 🔍 Search State
+  // ðŸ” Search State
   const [searchTerm, setSearchTerm] = useState("");
 
   /* ================= FETCH RESIDENTS ================= */
   const fetchResidents = () => {
     const token = localStorage.getItem("token");
     axios
-      .get("http://localhost:5000/hoaadmin/getresidents", {
+      .get(`${API_BASE_URL}/hoaadmin/getresidents`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setResidents(res.data))
@@ -34,7 +35,7 @@ const Residents = () => {
     fetchResidents();
   }, [navigate]);
 
-  /* ================= 🔍 SEARCH FILTER LOGIC ================= */
+  /* ================= ðŸ” SEARCH FILTER LOGIC ================= */
   const filteredResidents = useMemo(() => {
     return residents.filter((r) =>
       r.name?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -76,7 +77,7 @@ const Residents = () => {
 
     try {
       await axios.post(
-        "http://localhost:5000/hoaadmin/createnotification",
+        `${API_BASE_URL}/hoaadmin/createnotification`,
         {
           title: form.title,
           message: form.message,

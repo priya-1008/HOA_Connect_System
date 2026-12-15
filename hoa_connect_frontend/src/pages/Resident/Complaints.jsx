@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -34,7 +35,7 @@ const Complaints = () => {
 
     setLoading(true);
     axios
-      .get("http://localhost:5000/resident/getmycomplaint", {
+      .get(`${API_BASE_URL}/resident/getmycomplaint`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -58,7 +59,7 @@ const Complaints = () => {
     setLoading(true);
     try {
       const res = await axios.post(
-        "http://localhost:5000/resident/submitcomplaint",
+        `${API_BASE_URL}/resident/submitcomplaint`,
         {
           subject: form.subject,
           description: form.description,

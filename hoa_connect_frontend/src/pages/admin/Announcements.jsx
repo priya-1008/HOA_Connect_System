@@ -1,4 +1,5 @@
-/* --- SAME IMPORTS & LOGIC --- */
+﻿/* --- SAME IMPORTS & LOGIC --- */
+import { API_BASE_URL } from "../../api/axios";
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -24,7 +25,7 @@ const Announcement = () => {
     setInitialLoading(true);
     try {
       const res = await axios.get(
-        "http://localhost:5000/hoaadmin/getannouncements",
+        `${API_BASE_URL}/hoaadmin/getannouncements`,
         authConfig
       );
       const list = Array.isArray(res.data)
@@ -66,7 +67,7 @@ const Announcement = () => {
     setLoading(true);
     try {
       const res = await axios.post(
-        "http://localhost:5000/hoaadmin/postannounce",
+        `${API_BASE_URL}/hoaadmin/postannounce`,
         form,
         authConfig
       );
@@ -148,7 +149,7 @@ const Announcement = () => {
               </div>
             )}
 
-            {/* ⭐ UPDATED TABLE (MATCHING RESIDENTS PAGE CSS) ⭐ */}
+            {/* â­ UPDATED TABLE (MATCHING RESIDENTS PAGE CSS) â­ */}
             <div className="w-full overflow-x-auto">
               <div className="rounded-xl shadow-md border border-gray-300/60 dark:border-gray-700/70 overflow-hidden">
                 <table className="min-w-full table-auto bg-white/70 dark:bg-emerald-950/40">
