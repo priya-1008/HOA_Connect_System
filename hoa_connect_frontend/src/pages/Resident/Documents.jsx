@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -23,7 +24,7 @@ const Documents = () => {
       setLoading(true);
       try {
         const res = await axios.get(
-          "http://localhost:5000/resident/documents",
+          `${API_BASE_URL}/resident/documents`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -54,7 +55,7 @@ const Documents = () => {
       setDownloadLoadingId(doc._id);
 
       const res = await axios.get(
-        `http://localhost:5000/resident/downloaddocument/${doc._id}`,
+        `${API_BASE_URL}/resident/downloaddocument/${doc._id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           responseType: "blob",

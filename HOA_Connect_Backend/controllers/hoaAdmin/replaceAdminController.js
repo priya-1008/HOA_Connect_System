@@ -16,7 +16,7 @@ exports.replaceAdmin = async (req, res) => {
     newAdmin.role = 'admin';
     await newAdmin.save();
 
-    await Community.findByIdAndUpdate(community, { admin: newAdmin._id });
+    await Community.findByIdAndUpdate(community, { user: newAdmin._id });
 
     res.json({ message: 'Admin replaced successfully', newAdmin });
   } catch (err) {

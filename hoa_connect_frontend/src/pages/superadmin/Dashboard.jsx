@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import {
@@ -13,7 +14,7 @@ import {
 } from "recharts";
 import HeaderNavbar from "./HeaderNavbar";
 
-// 🔹 Reusable Stat Card
+// ðŸ”¹ Reusable Stat Card
 const StatCard = ({ title, value, color, darkMode }) => (
   <div
     className={`p-6 rounded-xl shadow-lg transition-colors duration-300 ${
@@ -38,7 +39,7 @@ const StatCard = ({ title, value, color, darkMode }) => (
 const Dashboard = () => {
   const navigate = useNavigate();
 
-  // 🧠 State
+  // ðŸ§  State
   const [darkMode, setDarkMode] = useState(
     localStorage.getItem("darkMode") === "true"
   );
@@ -63,7 +64,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:5000/superadmin/dashboard", {
+      .get(`${API_BASE_URL}/superadmin/dashboard`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       })
       .then((res) =>

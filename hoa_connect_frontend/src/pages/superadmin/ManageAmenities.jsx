@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import HeaderNavbar from "./HeaderNavbar";
 import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
@@ -25,7 +26,7 @@ const ManageAmenities = ({ darkMode }) => {
       setLoading(true);
       const config = getAuthConfig();
       const res = await axios.get(
-        "http://localhost:5000/amenities/getamenities",
+        `${API_BASE_URL}/amenities/getamenities`,
         config
       );
       setAmenities(res.data.amenities || []);
@@ -58,7 +59,7 @@ const ManageAmenities = ({ darkMode }) => {
     try {
       const config = getAuthConfig();
       await axios.post(
-        "http://localhost:5000/amenities/addamenity",
+        `${API_BASE_URL}/amenities/addamenity`,
         {
           name: formData.name,
           description: formData.description,
@@ -89,7 +90,7 @@ const ManageAmenities = ({ darkMode }) => {
     try {
       const config = getAuthConfig();
       await axios.put(
-        `http://localhost:5000/amenities/updateamenity/${editId}`,
+        `${API_BASE_URL}/amenities/updateamenity/${editId}`,
         {
           name: formData.name,
           description: formData.description,
@@ -112,7 +113,7 @@ const ManageAmenities = ({ darkMode }) => {
     try {
       const config = getAuthConfig();
       await axios.delete(
-        `http://localhost:5000/amenities/deleteamenity/${id}`,
+        `${API_BASE_URL}/amenities/deleteamenity/${id}`,
         config
       );
       fetchAmenities();
@@ -239,7 +240,7 @@ const ManageAmenities = ({ darkMode }) => {
                   >
                     <td className="px-4 py-2 border-b">{amenity.name}</td>
                     <td className="px-4 py-2 border-b">
-                      {amenity.description || "—"}
+                      {amenity.description || "â€”"}
                     </td>
 
                     <td className="px-4 py-2 border-b flex justify-center gap-3">

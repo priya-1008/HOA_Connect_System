@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useCallback } from "react";
+﻿import React, { useEffect, useState, useCallback } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -28,7 +29,7 @@ const Complaints = () => {
     setError("");
     try {
       const res = await axios.get(
-        "http://localhost:5000/hoaadmin/getcomplaints",
+        `${API_BASE_URL}/hoaadmin/getcomplaints`,
         authConfig
       );
       const data = Array.isArray(res.data) ? res.data : [];
@@ -51,7 +52,7 @@ const Complaints = () => {
     fetchComplaints();
   }, [token, navigate, fetchComplaints]);
 
-  // 🔍 Real-time Search Logic
+  // ðŸ” Real-time Search Logic
   useEffect(() => {
     let results = complaints;
 
@@ -77,7 +78,7 @@ const Complaints = () => {
 
     try {
       const res = await axios.put(
-        `http://localhost:5000/hoaadmin/updatecomplaint/${complaintId}`,
+        `${API_BASE_URL}/hoaadmin/updatecomplaint/${complaintId}`,
         { status: newStatus },
         authConfig
       );
@@ -135,7 +136,7 @@ const Complaints = () => {
               </div>
             )}
 
-            {/* 🔍 SEARCH INPUTS */}
+            {/* ðŸ” SEARCH INPUTS */}
             <div className="flex flex-col md:flex-row gap-4 mb-6 justify-center">
               <input
                 type="text"

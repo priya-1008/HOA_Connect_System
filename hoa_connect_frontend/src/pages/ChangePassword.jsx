@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import { API_BASE_URL } from "../api/axios";
 
 const ForgotPassword = () => {
+  const [step, setStep] = useState(1); // 1 = request OTP, 2 = verify OTP & reset
   const [email, setEmail] = useState("");
-  const [phoneNo, setPhoneNo] = useState("");
+  const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -13,19 +15,48 @@ const ForgotPassword = () => {
 
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleRequestOtp = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/auth/forgot-password", {
+      const res = await fetch(`${API_BASE_URL}/auth/forgot-password/request-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setSuccess(data.message || "OTP sent to your registered email.");
+        setStep(2);
+      } else {
+        setError(data.message || "Failed to send OTP");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Server error! Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
-          phoneNo,
+          otp,
           newPassword,
         }),
       });
@@ -33,7 +64,7 @@ const ForgotPassword = () => {
       const data = await res.json();
 
       if (res.ok) {
-        setSuccess("Password updated successfully. Please login.");
+        setSuccess("Password updated successfully. Redirecting to login...");
         setTimeout(() => navigate("/login"), 1500);
       } else {
         setError(data.message || "Failed to update password");
@@ -59,12 +90,12 @@ const ForgotPassword = () => {
       <div className="absolute inset-0 bg-blue-900 bg-opacity-50 z-10"></div>
 
       {/* Card */}
-      <div className="relative z-20 w-full max-w-xl min-h-[600px] bg-white rounded-2xl shadow-xl p-12 border flex flex-col justify-center">
-        <h1 className="text-4xl font-bold text-center text-gray-400 mb-6">
+      <div className="relative z-20 w-full max-w-xl min-h-[560px] bg-white rounded-2xl shadow-xl p-12 border flex flex-col justify-center">
+        <h1 className="text-4xl font-bold text-center text-gray-400 mb-4">
           HOA CONNECT SYSTEM
         </h1>
-        <h2 className="text-4xl font-bold text-center text-teal-700 mb-8">
-          Forgot Password
+        <h2 className="text-3xl font-bold text-center text-teal-700 mb-6">
+          {step === 1 ? "Forgot Password" : "Verify OTP & Reset"}
         </h2>
 
         {/* Error */}
@@ -81,79 +112,101 @@ const ForgotPassword = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-7">
-          {/* Email */}
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2">
-              Email Address
-            </label>
-            <input
-              type="email"
-              placeholder="resident@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-600 text-lg"
-              required
-            />
-          </div>
+        {step === 1 ? (
+          <form onSubmit={handleRequestOtp} className="space-y-6">
+            <div>
+              <label className="block text-lg font-medium text-gray-700 mb-2">
+                Email Address
+              </label>
+              <input
+                type="email"
+                placeholder="resident@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-600 text-lg"
+                required
+              />
+              <p className="text-sm text-gray-500 mt-2">
+                We will send a 6-digit verification code to this email.
+              </p>
+            </div>
 
-          {/* House Number */}
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2">
-              Mobile Number
-            </label>
-            <input
-              type="text"
-              placeholder="0123456789"
-              value={phoneNo}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, "");
-                if (value.length <= 10) {
-                  setPhoneNo(value);
-                }
-              }}
-              minLength={10}
-              maxLength={10}
-              pattern="[0-9]{10}"
-              title="Phone number must be exactly 10 digits"
-              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-600 text-lg"
-              required
-            />
-          </div>
-
-          {/* New Password */}
-          <div className="relative">
-            <label className="block text-lg font-medium text-gray-700 mb-2">
-              New Password
-            </label>
-
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-600 text-lg pr-12"
-              required
-            />
-
-            {/* Eye Icon */}
-            <span
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-[52px] cursor-pointer text-gray-500 hover:text-gray-700"
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-teal-700 text-white py-3 rounded-lg font-semibold hover:bg-teal-800 transition shadow-md text-lg"
             >
-              {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
-            </span>
-          </div>
+              {loading ? "Sending OTP..." : "Send Verification OTP"}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleResetPassword} className="space-y-6">
+            <div>
+              <label className="block text-lg font-medium text-gray-700 mb-2">
+                6-Digit OTP
+              </label>
+              <input
+                type="text"
+                placeholder="Enter 6-digit OTP"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                minLength={6}
+                maxLength={6}
+                className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-600 text-lg tracking-widest"
+                required
+              />
+            </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-teal-700 text-white py-3 rounded-lg font-semibold hover:bg-teal-800 transition shadow-md text-lg"
-          >
-            {loading ? "Updating..." : "Update Password"}
-          </button>
-        </form>
+            <div className="relative">
+              <label className="block text-lg font-medium text-gray-700 mb-2">
+                New Password
+              </label>
+
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Minimum 6 characters"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                minLength={6}
+                className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-600 text-lg pr-12"
+                required
+              />
+
+              <span
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-[52px] cursor-pointer text-gray-500 hover:text-gray-700"
+              >
+                {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-teal-700 text-white py-3 rounded-lg font-semibold hover:bg-teal-800 transition shadow-md text-lg"
+            >
+              {loading ? "Updating..." : "Update Password"}
+            </button>
+
+            <div className="flex justify-between text-sm">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="text-gray-600 hover:underline"
+              >
+                Change Email
+              </button>
+              <button
+                type="button"
+                onClick={handleRequestOtp}
+                disabled={loading}
+                className="text-teal-700 font-semibold hover:underline"
+              >
+                Resend OTP
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Back to Login */}
         <p className="text-md text-center text-gray-500 mt-8">

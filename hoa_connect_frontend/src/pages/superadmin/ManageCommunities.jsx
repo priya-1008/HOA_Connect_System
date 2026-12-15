@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import HeaderNavbar from "./HeaderNavbar";
 import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
@@ -32,7 +33,7 @@ const ManageCommunities = ({ darkMode }) => {
     try {
       setLoading(true);
       const res = await axios.get(
-        "http://localhost:5000/superadmin/getcommunities",
+        `${API_BASE_URL}/superadmin/getcommunities`,
         getAuthConfig()
       );
       setCommunities(res.data?.communities || []);
@@ -51,7 +52,7 @@ const ManageCommunities = ({ darkMode }) => {
     try {
       setLoading(true);
       const res = await axios.get(
-        "http://localhost:5000/amenities/getamenities",
+        `${API_BASE_URL}/amenities/getamenities`,
         getAuthConfig()
       );
       setAmenities(res.data?.amenities || []);
@@ -103,7 +104,7 @@ const ManageCommunities = ({ darkMode }) => {
       };
 
       await axios.post(
-        "http://localhost:5000/superadmin/addCommunity",
+        `${API_BASE_URL}/superadmin/addCommunity`,
         payload,
         getAuthConfig()
       );
@@ -156,7 +157,7 @@ const ManageCommunities = ({ darkMode }) => {
     try {
       // replaceHoaAdmin can only change name/email/password
       await axios.put(
-        `http://localhost:5000/superadmin/updatecommunities/${editId}/replace-admin`,
+        `${API_BASE_URL}/superadmin/updatecommunities/${editId}/replace-admin`,
         {
           newAdminName: formData.hoaAdminName,
           newAdminEmail: formData.hoaAdminEmail,
@@ -192,7 +193,7 @@ const ManageCommunities = ({ darkMode }) => {
     if (!window.confirm("Delete this community?")) return;
     try {
       await axios.delete(
-        `http://localhost:5000/superadmin/deleteCommunity/${id}`,
+        `${API_BASE_URL}/superadmin/deleteCommunity/${id}`,
         getAuthConfig()
       );
       await fetchCommunities();

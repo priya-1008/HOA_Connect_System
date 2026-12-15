@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -17,7 +18,7 @@ const Announcement = () => {
     if (!token) return navigate("/login");
     setLoading(true);
     axios
-      .get("http://localhost:5000/resident/getannouncements", {
+      .get(`${API_BASE_URL}/resident/getannouncements`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setAnnouncements(res.data.announcements || []))
@@ -32,7 +33,7 @@ const Announcement = () => {
     setSuccess("");
   };
 
-  // Format date in DD/MM/YYYY, hh:mm:ss AM/PM (12‑hour)
+  // Format date in DD/MM/YYYY, hh:mm:ss AM/PM (12â€‘hour)
   const formatDateTime = (dateStr) => {
     if (!dateStr) return "";
     const d = new Date(dateStr);

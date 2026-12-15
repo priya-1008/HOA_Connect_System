@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -24,7 +25,7 @@ const Polls = () => {
     setLoading(true);
 
     axios
-      .get("http://localhost:5000/hoaadmin/getpolls", {
+      .get(`${API_BASE_URL}/hoaadmin/getpolls`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setPolls(res.data || []))
@@ -62,7 +63,7 @@ const Polls = () => {
 
     try {
       await axios.post(
-        "http://localhost:5000/hoaadmin/addpoll",
+        `${API_BASE_URL}/hoaadmin/addpoll`,
         { question, options },
         { headers: { Authorization: `Bearer ${token}` } }
       );

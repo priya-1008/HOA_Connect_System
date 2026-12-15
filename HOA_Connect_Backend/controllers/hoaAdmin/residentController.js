@@ -1,4 +1,10 @@
 const User = require('../../models/User');
+const Notification = require('../../models/Notification');
+const Complaint = require('../../models/Complaint');
+const Payment = require('../../models/Payment');
+const AmenityBooking = require('../../models/AmenityBooking');
+const MeetingAttendee = require('../../models/MeetingAttendee');
+const Vote = require('../../models/Vote');
 const bcrypt = require('bcryptjs');
 
 exports.createResident = async (req, res) => {
@@ -48,9 +54,18 @@ exports.getResidents = async (req, res) => {
 exports.updateResident = async (req, res) => {
   try {
     const { id } = req.params;
-    const resident = await User.findByIdAndUpdate(
-      {_id: id, community: req.user.community, role: 'resident' },
-      req.body,
+    const { name, email, phoneNo, houseNumber, isResident } = req.body;
+    const updates = {};
+    if (name !== undefined) updates.name = name;
+    if (email !== undefined) updates.email = email;
+    if (phoneNo !== undefined) updates.phoneNo = phoneNo;
+    if (houseNumber !== undefined) updates.houseNumber = houseNumber;
+    if (isResident !== undefined) updates.isResident = isResident;
+    updates.updatedAt = Date.now();
+
+    const resident = await User.findOneAndUpdate(
+      { _id: id, community: req.user.community, role: 'resident' },
+      updates,
       { new: true, runValidators: true }
     ).select('-password');
 
@@ -76,17 +91,15 @@ exports.deleteResident = async (req, res) => {
     if (!resident) return res.status(404).json({ message: 'Resident not found' });
     
     await Promise.all([
-      // remove resident from notifications
       Notification.updateMany(
         { recipients: id },
         { $pull: { recipients: id } }
       ),
-
-      // delete complaints created by resident
-      Complaint.deleteMany({ createdBy: id }),
-
-      // delete payments of resident
+      Complaint.deleteMany({ user: id }),
       Payment.deleteMany({ user: id }),
+      AmenityBooking.deleteMany({ user: id }),
+      MeetingAttendee.deleteMany({ userId: id }),
+      Vote.deleteMany({ resident: id }),
     ]);
     await User.deleteOne({ _id: id });
     

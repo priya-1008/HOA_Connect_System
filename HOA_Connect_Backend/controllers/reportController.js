@@ -7,12 +7,12 @@ exports.getAnalyticsForSuperAdmin = async (req, res) => {
     const totalUsers = await User.countDocuments();
     const totalPayments = await Payment.countDocuments();
     const totalRevenue = await Payment.aggregate([
-      { $match: { status: "Completed" } },
+      { $match: { status: "completed" } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
 
     const monthlyData = await Payment.aggregate([
-      { $match: { status: "Completed" } },
+      { $match: { status: "completed" } },
       {
         $group: {
           _id: { $month: "$transactionDate" },
@@ -42,7 +42,7 @@ exports.getAnalyticsForAdmin = async (req, res) => {
     const resolvedComplaints = await Complaint.countDocuments({ community: req.user.community, status: "Resolved" });
 
     const totalPayments = await Payment.countDocuments({ community: req.user.community });
-    const paidPayments = await Payment.countDocuments({ community: req.user.community, status: "Paid" });
+    const paidPayments = await Payment.countDocuments({ community: req.user.community, status: "completed" });
 
     res.json({
       complaints: { total: totalComplaints, resolved: resolvedComplaints },

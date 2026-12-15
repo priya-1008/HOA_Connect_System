@@ -2,11 +2,26 @@ const nodemailer = require('nodemailer');
 const twilio = require('twilio');
 require('dotenv').config();
 
-const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+let twilioClient = null;
+const getTwilioClient = () => {
+  if (
+    !twilioClient &&
+    process.env.TWILIO_ACCOUNT_SID &&
+    process.env.TWILIO_ACCOUNT_SID.startsWith('AC') &&
+    process.env.TWILIO_AUTH_TOKEN
+  ) {
+    twilioClient = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+  }
+  return twilioClient;
+};
 
 // ----- EMAIL -----
 exports.sendEmail = async (to, subject, text) => {
   try {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.warn('⚠️ Email credentials not configured; skipping email.');
+      return;
+    }
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -32,6 +47,11 @@ exports.sendEmail = async (to, subject, text) => {
 // ----- SMS -----
 exports.sendSMS = async (to, message) => {
   try {
+    const client = getTwilioClient();
+    if (!client || !process.env.TWILIO_PHONE_NUMBER) {
+      console.warn('⚠️ Twilio SMS not configured; skipping SMS.');
+      return;
+    }
     await client.messages.create({
       body: message,
       from: process.env.TWILIO_PHONE_NUMBER,
@@ -46,6 +66,11 @@ exports.sendSMS = async (to, message) => {
 // ----- WHATSAPP -----
 exports.sendWhatsApp = async (to, message) => {
   try {
+    const client = getTwilioClient();
+    if (!client || !process.env.WHATSAPP_FROM) {
+      console.warn('⚠️ Twilio WhatsApp not configured; skipping WhatsApp.');
+      return;
+    }
     await client.messages.create({
       from: process.env.WHATSAPP_FROM,
       to: `whatsapp:${to}`,

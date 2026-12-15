@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -24,7 +25,7 @@ const Register = () => {
     try {
       setLoadingCommunities(true);
 
-      const res = await axios.get("http://localhost:5000/superadmin/getcommunities");
+      const res = await axios.get(`${API_BASE_URL}/superadmin/getcommunities`);
 
       const list = Array.isArray(res.data?.communities)
         ? res.data.communities
@@ -79,7 +80,7 @@ const Register = () => {
       };
 
       const response = await axios.post(
-        "http://localhost:5000/resident/register",
+        `${API_BASE_URL}/resident/register`,
         payload
       );
 

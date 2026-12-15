@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -40,13 +41,13 @@ const Dashboard = () => {
     if (!token) navigate("/login");
     const config = { headers: { Authorization: `Bearer ${token}` } };
     Promise.all([
-      axios.get("http://localhost:5000/communities/getCommunity", config),
-      axios.get("http://localhost:5000/residents", config),
-      axios.get("http://localhost:5000/auth/register", config),
-      axios.get("http://localhost:5000/complaints", config),
-      axios.get("http://localhost:5000/announcements", config),
-      axios.get("http://localhost:5000/amenities", config),
-      axios.get("http://localhost:5000/dashboard/total-payments", config),
+      axios.get(`${API_BASE_URL}/communities/getCommunity`, config),
+      axios.get(`${API_BASE_URL}/residents`, config),
+      axios.get(`${API_BASE_URL}/auth/register`, config),
+      axios.get(`${API_BASE_URL}/complaints`, config),
+      axios.get(`${API_BASE_URL}/announcements`, config),
+      axios.get(`${API_BASE_URL}/amenities`, config),
+      axios.get(`${API_BASE_URL}/dashboard/total-payments`, config),
     ])
       .then(([comm, resi, users, comp, ann, ame, pay]) => {
         const hoaAdmins = users.data.filter((u) => u.role === "admin").length;
@@ -115,7 +116,7 @@ const Dashboard = () => {
             />
             <StatCard
               title="Total Payments"
-              value={`₹${data.totalPayments.toLocaleString()}`}
+              value={`â‚¹${data.totalPayments.toLocaleString()}`}
               color="text-emerald-600"
               icon={CurrencyDollarIcon}
             />

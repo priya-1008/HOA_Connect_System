@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HeaderNavbar from "./HeaderNavbar";
@@ -14,7 +15,7 @@ import {
   MoonIcon,
 } from "@heroicons/react/24/outline";
 
-// 🧩 NavLink for sidebar (if needed elsewhere)
+// ðŸ§© NavLink for sidebar (if needed elsewhere)
 const NavLink = ({ icon: Icon, children, isActive, onClick }) => {
   const baseClasses =
     "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-medium";
@@ -59,7 +60,7 @@ const PaymentsReport = () => {
     const config = { headers: { Authorization: `Bearer ${token}` } };
 
     axios 
-      .get("http://localhost:5000/superadmin/payments/global", config)
+      .get(`${API_BASE_URL}/superadmin/payments/global`, config)
       .then((res) => setPayments(res.data?.data || []))
       .catch(() => setError("Failed to load payments"))
       .finally(() => setLoading(false));
@@ -101,7 +102,7 @@ const PaymentsReport = () => {
                   : "bg-teal-100 text-green-700 border border-teal-300"
               }`}
             >
-              Total Payments <br /> <span className="text-3xl font-bold">₹{total.toLocaleString()}</span>
+              Total Payments <br /> <span className="text-3xl font-bold">â‚¹{total.toLocaleString()}</span>
             </div>
             <div
               className={`p-6 rounded-xl shadow text-center font-semibold ${
@@ -120,7 +121,7 @@ const PaymentsReport = () => {
               }`}
             >
               Recent Payment <br /> <span className="text-xl font-bold">
-                {payments.length > 0 ? `₹${payments[0].amount}` : "No records"}
+                {payments.length > 0 ? `â‚¹${payments[0].amount}` : "No records"}
               </span>
             </div>
           </div>
@@ -162,7 +163,7 @@ const PaymentsReport = () => {
                       <td className="px-4 py-2 border-b">{p.resident?.name || "N/A"}</td>
                       <td className="px-4 py-2 border-b">{p.community?.name || "N/A"}</td>
                       <td className="px-4 py-2 border-b font-semibold text-green-600 dark:text-green-400">
-                        ₹{p.amount}
+                        â‚¹{p.amount}
                       </td>
                       <td className="px-4 py-2 border-b">
                         {new Date(p.date).toLocaleDateString()}

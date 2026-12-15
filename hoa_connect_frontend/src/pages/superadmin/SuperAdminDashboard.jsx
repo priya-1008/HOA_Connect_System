@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import "./SuperAdminDashboard.css";
 import { useNavigate } from "react-router-dom";
@@ -35,7 +36,7 @@ const SuperAdminDashboard = () => {
 
     // Fetch total communities
     axios
-      .get("http://localhost:5000/communities/getCommunity", config)
+      .get(`${API_BASE_URL}/communities/getCommunity`, config)
       .then((res) => {
         setCommunitiesCount(Array.isArray(res.data) ? res.data.length : 0);
       })
@@ -45,7 +46,7 @@ const SuperAdminDashboard = () => {
 
     // Fetch all users and filter HOA admins
     axios
-      .get("http://localhost:5000/auth/register", config)
+      .get(`${API_BASE_URL}/auth/register`, config)
       .then((res) => {
         const admins = Array.isArray(res.data)
           ? res.data.filter((user) => user.role === "admin")
@@ -58,7 +59,7 @@ const SuperAdminDashboard = () => {
 
     // Fetch total payments
     axios
-      .get("http://localhost:5000/dashboard/total-payments", config)
+      .get(`${API_BASE_URL}/dashboard/total-payments`, config)
       .then((res) => {
         const total = res.data?.total || 0;
         setAnalytics({ totalPayments: total });

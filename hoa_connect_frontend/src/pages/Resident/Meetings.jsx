@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -15,7 +16,7 @@ const Meetings = () => {
 
     setLoading(true);
     axios
-      .get("http://localhost:5000/resident/getmeetingbyresident", {
+      .get(`${API_BASE_URL}/resident/getmeetingbyresident`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {

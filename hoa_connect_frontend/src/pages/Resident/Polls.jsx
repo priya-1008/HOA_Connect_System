@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -21,7 +22,7 @@ const Polls = () => {
     setLoading(true);
 
     axios
-      .get("http://localhost:5000/resident/getpolls", {
+      .get(`${API_BASE_URL}/resident/getpolls`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -48,7 +49,7 @@ const Polls = () => {
 
     try {
       const res = await axios.post(
-        `http://localhost:5000/resident/votepoll/${pollId}`,
+        `${API_BASE_URL}/resident/votepoll/${pollId}`,
         { optionIndex },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -160,7 +161,7 @@ const Polls = () => {
                         </button>
                       ) : (
                         <span className="text-emerald-900 dark:text-emerald-300 font-semibold">
-                          ✔ You already voted
+                          âœ” You already voted
                         </span>
                       )}
                     </div>

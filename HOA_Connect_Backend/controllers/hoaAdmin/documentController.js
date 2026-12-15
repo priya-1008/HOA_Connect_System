@@ -65,10 +65,13 @@ exports.deleteDocument = async (req, res) => {
       return res.status(403).json({ message: 'Unauthorized to delete this document.' });
     }
 
-    // Delete the file from storage
-    fs.unlink(path.join(__dirname, '../../', doc.filePath), (err) => {
-      if (err) console.error('File delete error:', err);
-    });
+    // Delete the file from storage safely
+    const targetFile = path.join(__dirname, '../../uploads/documents', path.basename(doc.filePath));
+    if (fs.existsSync(targetFile)) {
+      fs.unlink(targetFile, (err) => {
+        if (err) console.error('File delete error:', err);
+      });
+    }
 
     await doc.deleteOne();
     res.status(200).json({ message: 'Document deleted successfully' });

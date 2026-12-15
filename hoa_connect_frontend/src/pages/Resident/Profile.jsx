@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useMemo } from "react";
+﻿import React, { useEffect, useState, useMemo } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { User, Mail, Phone, Home, Calendar, BadgeCheck, ShieldCheck } from "lucide-react"; 
@@ -34,7 +35,7 @@ const Profile = () => {
     const fetchProfile = async () => {
       try {
         setLoading(true);
-        const res = await axios.get("http://localhost:5000/resident/getmyprofile", {
+        const res = await axios.get(`${API_BASE_URL}/resident/getmyprofile`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -73,7 +74,7 @@ const Profile = () => {
         houseNumber: form.houseNumber // If backend fails, try changing this to 'house'
       };
 
-      const res = await axios.put("http://localhost:5000/resident/updateprofile", 
+      const res = await axios.put(`${API_BASE_URL}/resident/updateprofile`, 
         payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );

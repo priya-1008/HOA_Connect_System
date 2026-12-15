@@ -59,7 +59,15 @@ exports.getAmenityById = async (req, res) => {
     const communityId = req.user.community;
     const { id } = req.params;
 
-    const amenity = await Amenity.findOne({ _id: id, community: communityId });
+    const community = await Community.findOne({
+      _id: communityId,
+      amenities: id
+    });
+    if (!community) {
+      return res.status(404).json({ message: 'Amenity not found in your community.' });
+    }
+
+    const amenity = await Amenity.findById(id);
     if (!amenity) {
       return res.status(404).json({ message: 'Amenity not found in your community.' });
     }

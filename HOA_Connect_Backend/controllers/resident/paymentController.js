@@ -9,20 +9,25 @@ const fs = require("fs");
 
 exports.initiatePayment = async (req, res) => {
   try {
-    const { amount, billType, method, userId, communityId } = req.body;
-
-    console.log("Payment Data =>", req.body);
+    const { amount, billType, method } = req.body;
+    const userId = req.user._id;
+    const communityId = req.user.community;
 
     if (!userId || !communityId) {
       return res
         .status(400)
-        .json({ message: "userId and communityId are required" });
+        .json({ message: "User must belong to a community to make payments" });
+    }
+
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return res.status(400).json({ message: "Amount must be greater than 0" });
     }
 
     const transactionId = "TXN-" + Date.now();
 
     const payment = await Payment.create({
-      amount: Number(amount),
+      amount: numericAmount,
       method,
       billType,
       community: communityId,
@@ -43,20 +48,27 @@ exports.initiatePayment = async (req, res) => {
 
 exports.paymentSuccess = async (req, res) => {
   try {
-    const payment = await Payment.findByIdAndUpdate(
-      req.params.id,
+    const payment = await Payment.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
       { status: "completed", transactionDate: new Date() },
       { new: true }
     );
 
-    const receipt = await Receipt.create({
-      paymentId: payment._id,
-      user: payment.user,
-      community: payment.community,
-      amount: payment.amount,
-      transactionId: payment.transactionId,
-      billType: payment.billType,
-    });
+    if (!payment) {
+      return res.status(404).json({ message: "Payment record not found" });
+    }
+
+    let receipt = await Receipt.findOne({ paymentId: payment._id });
+    if (!receipt) {
+      receipt = await Receipt.create({
+        paymentId: payment._id,
+        user: payment.user,
+        community: payment.community,
+        amount: payment.amount,
+        transactionId: payment.transactionId,
+        billType: payment.billType,
+      });
+    }
 
     const user = await User.findById(payment.user);
     const community = await Community.findById(payment.community);
@@ -90,11 +102,27 @@ exports.downloadReceipt = async (req, res) => {
       return res.status(404).json({ message: "Receipt not found" });
     }
 
-    const filePath = receipt.pdfPath; // adjust path correctly
-    console.log("Looking for file: ", filePath);
+    if (
+      req.user.role === "resident" &&
+      receipt.user &&
+      receipt.user.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({ message: "Unauthorized receipt access" });
+    }
 
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ message: "Receipt file not found" });
+    let filePath = receipt.pdfPath ? path.resolve(receipt.pdfPath) : null;
+
+    // Regenerate on-demand if missing from ephemeral disk storage
+    if (!filePath || !fs.existsSync(filePath)) {
+      const user = await User.findById(receipt.user);
+      const community = await Community.findById(receipt.community);
+      if (!user || !community) {
+        return res.status(404).json({ message: "Receipt metadata incomplete" });
+      }
+      const regeneratedPath = await generatePdfReceipt(receipt, user, community);
+      receipt.pdfPath = regeneratedPath;
+      await receipt.save();
+      filePath = path.resolve(regeneratedPath);
     }
 
     res.setHeader("Content-Type", "application/pdf");

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -25,13 +26,13 @@ const Amenities = () => {
 
       try {
         const res = await axios.get(
-          "http://localhost:5000/hoaadmin/getamenities",
+          `${API_BASE_URL}/hoaadmin/getamenities`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
 
-        // ✅ FIX: Handle ANY response format safely
+        // âœ… FIX: Handle ANY response format safely
         const list =
           Array.isArray(res.data)
             ? res.data
@@ -61,7 +62,7 @@ const Amenities = () => {
   const handleChange = async (id, value) => {
     try {
       await axios.put(
-        `http://localhost:5000/hoaadmin/updateamenity/${id}`,
+        `${API_BASE_URL}/hoaadmin/updateamenity/${id}`,
         { maintenanceStatus: value },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -95,7 +96,7 @@ const Amenities = () => {
 
     try {
       await axios.delete(
-        `http://localhost:5000/hoaadmin/deleteamenity/${id}`,
+        `${API_BASE_URL}/hoaadmin/deleteamenity/${id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -30,7 +31,7 @@ const Payments = () => {
 
     setLoading(true);
     axios
-      .get("http://localhost:5000/hoaadmin/getpayments", {
+      .get(`${API_BASE_URL}/hoaadmin/getpayments`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -94,7 +95,7 @@ const Payments = () => {
               </div>
             )}
 
-            {/* 🔍 SEARCH SECTION */}
+            {/* ðŸ” SEARCH SECTION */}
             <div className="w-full mb-8 flex flex-wrap justify-center gap-4">
               {/* Resident Name */}
               <div className="flex flex-col">
@@ -176,7 +177,7 @@ const Payments = () => {
                         <td className="px-4 py-3 text-black font-medium">{payment.user?.name}</td>
                         <td className="px-4 py-3 text-black">{payment.user?.email}</td>
                         <td className="px-4 py-3 text-black">{payment.billType}</td>
-                        <td className="px-4 py-3 text-black font-semibold text-emerald-700 dark:text-emerald-300">₹{payment.amount}</td>
+                        <td className="px-4 py-3 text-black font-semibold text-emerald-700 dark:text-emerald-300">â‚¹{payment.amount}</td>
                         <td className="px-4 py-3 font-semibold text-black text-center">{formatDate(payment.transactionDate)}</td>
                       </tr>
                     ))

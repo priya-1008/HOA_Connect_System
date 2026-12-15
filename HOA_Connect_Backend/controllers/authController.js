@@ -37,12 +37,12 @@ exports.register = async (req, res) => {
 
     // For Resident: automatically inherit admin's community
     if (role === ROLES.RESIDENT) {
-      if (!requester.communityId) {
+      if (!requester.community) {
         return res
           .status(400)
           .json({ message: "Admin is not assigned to any community." });
       }
-      assignedCommunityId = requester.communityId;
+      assignedCommunityId = requester.community;
     }
 
     // For Admin: community assignment optional (assign later)
@@ -56,15 +56,7 @@ exports.register = async (req, res) => {
       }
     }
 
-    // Check if community exists
-    const community = await Community.findOne({ communityId });
-    if (!community)
-      return res.status(400).json({ message: "Community not found" });
-
     const hashedPassword = await bcrypt.hash(password, 10);
-    // if (!req.user?.communityId) {
-    //   return res.status(400).json({ message: "Community not found in user" });
-    // }
 
     const user = new User({
       name,
@@ -73,7 +65,8 @@ exports.register = async (req, res) => {
       role,
       phoneNo,
       houseNumber,
-      communityId: assignedCommunityId,
+      community: assignedCommunityId,
+      isResident: role === ROLES.RESIDENT,
     });
 
     await user.save();
@@ -82,7 +75,7 @@ exports.register = async (req, res) => {
     if (role === ROLES.ADMIN && assignedCommunityId) {
       const community = await Community.findById(assignedCommunityId);
       if (community) {
-        community.userId = user._id;
+        community.user = user._id;
         await community.save();
       }
     }
@@ -95,8 +88,8 @@ exports.register = async (req, res) => {
       role,
       phoneNo,
       houseNumber,
-      communityId,
-    }) => ({ _id, name, email, role, phoneNo, houseNumber, communityId }))(
+      community,
+    }) => ({ _id, name, email, role, phoneNo, houseNumber, community }))(
       user
     );
 
@@ -185,15 +178,18 @@ exports.registerAdmin = async (req, res) => {
       role: ROLES.ADMIN,
       phoneNo,
       houseNumber,
-      communityId,
+      community: communityId,
     });
 
     community.user = user._id;
     await community.save();
 
+    const safeAdmin = user.toObject();
+    delete safeAdmin.password;
+
     res.status(201).json({
       message: "Admin registered successfully",
-      user,
+      user: safeAdmin,
     });
 
   } catch (error) {

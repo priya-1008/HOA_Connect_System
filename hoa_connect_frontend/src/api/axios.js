@@ -1,22 +1,11 @@
-// import axios from "axios";
-
-// const api = axios.create({
-//   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3001",
-// });
-
-// api.interceptors.request.use((config) => {
-//   const token = localStorage.getItem("token");
-//   if (token) config.headers.Authorization = `Bearer ${token}`;
-//   return config;
-// });
-
-// export default api;
 import axios from "axios";
-// default import
-import ENDPOINTS from "./endpoints";
+
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 const api = axios.create({
-  baseURL: "http://localhost:5000", // default base URL
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -34,9 +23,24 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// API calls
+// Clear expired/invalid auth sessions automatically
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      const publicPaths = ["/", "/login", "/forgot-password"];
+      if (!publicPaths.includes(window.location.pathname)) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
+        window.location.href = "/login";
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const loginUser = async (data) => {
-  return api.post(ENDPOINTS.LOGIN, data);
+  return api.post("/auth/login", data);
 };
 
 export const fetchDashboardData = async () => {
@@ -44,19 +48,19 @@ export const fetchDashboardData = async () => {
 };
 
 export const fetchHOAAdminDashboardData = async () => {
-  return api.get("/admin-dashboard/admin");
+  return api.get("/hoaadmin/dashboard");
 };
 
 export const fetchNotifications = async () => {
-  return api.get(ENDPOINTS.NOTIFICATIONS);
+  return api.get("/superadmin/getnotifications");
 };
 
 export const fetchAnnouncements = async () => {
-  return api.get(ENDPOINTS.ANNOUNCEMENTS);
+  return api.get("/announcements");
 };
 
 export const fetchCommunity = async () => {
-  return api.get("/communitities");
+  return api.get("/superadmin/getcommunities");
 };
 
 export default api;

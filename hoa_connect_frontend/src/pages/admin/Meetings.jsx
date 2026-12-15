@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
@@ -25,7 +26,7 @@ const Meetings = () => {
 
     setLoading(true);
     axios
-      .get("http://localhost:5000/hoaadmin/getmeetings", {
+      .get(`${API_BASE_URL}/hoaadmin/getmeetings`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setMeetings(res.data || []))
@@ -46,7 +47,7 @@ const Meetings = () => {
 
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/hoaadmin/addmeeting", form, {
+      await axios.post(`${API_BASE_URL}/hoaadmin/addmeeting`, form, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
