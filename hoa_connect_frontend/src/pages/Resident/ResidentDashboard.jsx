@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -12,14 +12,16 @@ import {
 } from "@heroicons/react/24/outline";
 
 const StatCard = ({ title, value, color, icon: Icon }) => (
-  <div className="bg-white/60 backdrop-blur-lg border border-gray-300 rounded-2xl shadow-lg p-6 flex flex-col items-start justify-center hover:scale-[1.02] transition-all duration-300">
-    <div className="flex items-center gap-3 mb-3">
-      <Icon className={`w-8 h-8 ${color}`} />
-      <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-200">
+  <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col items-start justify-center hover:shadow-md transition-all duration-200">
+    <div className="flex items-center gap-3 mb-2">
+      <div className="p-2 rounded-xl bg-teal-50 dark:bg-[#17233b]">
+        <Icon className={`w-6 h-6 ${color}`} />
+      </div>
+      <h3 className="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300">
         {title}
       </h3>
     </div>
-    <p className={`text-4xl font-extrabold ${color}`}>{value}</p>
+    <p className={`text-2xl sm:text-3xl font-extrabold ${color} mt-1`}>{value}</p>
   </div>
 );
 
@@ -47,66 +49,49 @@ const Dashboard = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative flex flex-col min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/40 dark:bg-gray-800/70 pointer-events-none" />
-
-        {/* MAIN CONTENT */}
-        <main className="relative z-10">
-
-          {/* ------------------------ HERO TITLE SECTION ------------------------ */}
-          <div className="h-[300px] flex items-center justify-center text-center relative">
-            <h1 className="text-5xl font-bold text-white drop-shadow-xl dark:text-teal-100">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto space-y-6 pb-10">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Resident Dashboard
             </h1>
           </div>
 
-          {/* Proper spacing between hero section & cards */}
-          <section className="p-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-10 z-20 relative -mt-10">
-
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <StatCard
               title="New Notifications"
               value={data.notifications}
-              color="text-purple-700"
+              color="text-purple-700 dark:text-purple-400"
               icon={BellIcon}
             />
 
             <StatCard
               title="Total Complaints"
               value={data.complaints}
-              color="text-red-600"
+              color="text-red-600 dark:text-red-400"
               icon={ClipboardDocumentListIcon}
             />
 
             <StatCard
               title="New Announcements"
               value={data.announcements}
-              color="text-orange-500"
+              color="text-orange-500 dark:text-orange-400"
               icon={MegaphoneIcon}
             />
 
             <StatCard
               title="Amenities"
               value={data.amenities}
-              color="text-teal-600"
+              color="text-[#0f766e] dark:text-teal-400"
               icon={CalendarDaysIcon}
             />
 
             <StatCard
               title="New Polls"
               value={data.polls}
-              color="text-blue-600"
+              color="text-blue-600 dark:text-blue-400"
               icon={ChartPieIcon}
             />
-
           </section>
         </main>
       </div>

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -83,32 +83,19 @@ const Documents = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40" />
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section
-            className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 dark:border-emerald-800
-                    backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8"
-          >
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Documents
             </h2>
 
             {(error || success) && (
               <div
-                className={`text-center pb-3 font-semibold text-lg ${
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
                   error
-                    ? "text-red-600"
-                    : "text-emerald-700 dark:text-emerald-200"
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
@@ -116,65 +103,63 @@ const Documents = () => {
             )}
 
             {loading && documents.length === 0 && (
-              <p className="text-center text-emerald-900 dark:text-emerald-100 font-medium mb-4">
+              <p className="text-center text-slate-500 dark:text-slate-400 text-sm mb-4">
                 Loading documents...
               </p>
             )}
 
             {/* DOCUMENTS LIST */}
-            <div className="w-full mt-2 overflow-x-auto">
-              <div className="rounded-xl shadow-md border border-gray-200/70 dark:border-gray-700/70 overflow-hidden">
-                <table className="min-w-full table-auto bg-white/70 dark:bg-emerald-950/40">
-                  <thead>
-                    <tr className="bg-gray-800 text-white text-lg">
-                      <th className="p-4 text-center font-semibold">Title</th>
-                      <th className="p-4 text-center font-semibold">
-                        Description
-                      </th>
-                      <th className="p-4 text-center font-semibold">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {documents.length === 0 && !loading && (
-                      <tr>
-                        <td
-                          colSpan={3} // updated
-                          className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-lg"
-                        >
-                          No documents found.
-                        </td>
-                      </tr>
-                    )}
-
-                    {documents.map((doc, index) => (
-                      <tr
-                        key={doc._id}
-                        className={`text-sm md:text-base ${
-                          index % 2 === 0
-                            ? "bg-white/70 dark:bg-emerald-900/40"
-                            : "bg-emerald-100/70 dark:bg-emerald-900/60"
-                        } hover:bg-emerald-200/60 dark:hover:bg-emerald-800/70 transition-colors`}
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[540px] w-full text-sm">
+                <thead>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 text-left font-semibold">Title</th>
+                    <th className="p-3.5 text-left font-semibold">
+                      Description
+                    </th>
+                    <th className="p-3.5 text-center font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {documents.length === 0 && !loading && (
+                    <tr>
+                      <td
+                        colSpan={3}
+                        className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic"
                       >
-                        <td className="text-center px-4 py-3 text-black font-medium">{doc.title}</td>
-                        <td className="text-center px-4 py-3 text-black font-medium">
-                          {doc.description}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <button
-                            onClick={() => handleDownload(doc)}
-                            disabled={downloadLoadingId === doc._id}
-                            className="inline-flex items-center justify-center py-1.5 px-4 bg-green-800 hover:bg-green-900 disabled:opacity-70 text-white rounded font-semibold text-sm md:text-base transition"
-                          >
-                            {downloadLoadingId === doc._id
-                              ? "Downloading..."
-                              : "Download"}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        No documents found.
+                      </td>
+                    </tr>
+                  )}
+
+                  {documents.map((doc, index) => (
+                    <tr
+                      key={doc._id}
+                      className={`transition-colors ${
+                        index % 2 === 0
+                          ? "bg-white dark:bg-[#111a2e]"
+                          : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                      } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
+                    >
+                      <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{doc.title}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        {doc.description}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <button
+                          onClick={() => handleDownload(doc)}
+                          disabled={downloadLoadingId === doc._id}
+                          className="inline-flex items-center justify-center py-1.5 px-4 bg-[#0f766e] hover:bg-[#134e4a] disabled:opacity-70 text-white rounded-lg font-semibold text-xs sm:text-sm transition"
+                        >
+                          {downloadLoadingId === doc._id
+                            ? "Downloading..."
+                            : "Download"}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         </main>

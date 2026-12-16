@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -70,102 +70,72 @@ const PaymentsReport = () => {
 
   return (
     <HeaderNavbar darkMode={darkMode} setDarkMode={setDarkMode}>
-      <main className="flex-1 overflow-y-auto p-8">
-        <section
-          className={`rounded-xl shadow-lg px-6 py-9 transition-colors duration-300
-            ${
-              darkMode
-                ? "bg-gradient-to-br from-teal-900 via-blue-100 to-teal-900 border border-teal-600"
-                : "bg-gradient-to-br from-teal-900 via-blue-100 to-teal-900 border border-teal-600"
-            }`}
-        >
-          <h2
-            className={`text-4xl font-bold mb-6 text-center ${
-              darkMode ? "text-teal-900" : "text-gray-900"
-            }`}
-          >
+      <main className="max-w-7xl mx-auto">
+        <section className="rounded-2xl shadow-sm p-5 sm:p-8 bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+          <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
             Payments & Reports
           </h2>
 
           {error && (
-            <div className="mb-4 text-red-500 font-medium text-center">
+            <div className="mb-4 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-sm font-semibold text-center">
               {error}
             </div>
           )}
 
           {/* Stats Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <div
-              className={`p-6 rounded-xl shadow text-center font-semibold ${
-                darkMode
-                  ? "bg-teal-950 text-green-300 border border-teal-800"
-                  : "bg-teal-100 text-green-700 border border-teal-300"
-              }`}
-            >
-              Total Payments <br /> <span className="text-3xl font-bold">â‚¹{total.toLocaleString()}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div className="p-5 rounded-xl bg-teal-50 dark:bg-[#17233b] text-[#0f766e] dark:text-teal-300 border border-teal-200/80 dark:border-slate-700 text-center font-semibold">
+              <div className="text-xs uppercase tracking-wider opacity-80">Total Payments</div>
+              <div className="text-2xl font-extrabold mt-1">₹{total.toLocaleString()}</div>
             </div>
-            <div
-              className={`p-6 rounded-xl shadow text-center font-semibold ${
-                darkMode
-                  ? "bg-blue-950 text-blue-300 border border-blue-800"
-                  : "bg-blue-100 text-blue-700 border border-blue-300"
-              }`}
-            >
-              Transactions <br /> <span className="text-3xl font-bold">{payments.length}</span>
+            <div className="p-5 rounded-xl bg-blue-50 dark:bg-[#17233b] text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-slate-700 text-center font-semibold">
+              <div className="text-xs uppercase tracking-wider opacity-80">Transactions</div>
+              <div className="text-2xl font-extrabold mt-1">{payments.length}</div>
             </div>
-            <div
-              className={`p-6 rounded-xl shadow text-center font-semibold ${
-                darkMode
-                  ? "bg-purple-950 text-purple-300 border border-purple-800"
-                  : "bg-purple-100 text-purple-700 border border-purple-300"
-              }`}
-            >
-              Recent Payment <br /> <span className="text-xl font-bold">
-                {payments.length > 0 ? `â‚¹${payments[0].amount}` : "No records"}
-              </span>
+            <div className="p-5 rounded-xl bg-purple-50 dark:bg-[#17233b] text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-slate-700 text-center font-semibold">
+              <div className="text-xs uppercase tracking-wider opacity-80">Recent Payment</div>
+              <div className="text-2xl font-extrabold mt-1">
+                {payments.length > 0 ? `₹${payments[0].amount}` : "No records"}
+              </div>
             </div>
           </div>
 
           {/* Table Section */}
-          <div className="overflow-x-auto rounded-lg shadow">
-            <table className="min-w-full rounded-lg overflow-hidden">
-              <thead
-                className={`${
-                  darkMode
-                    ? "bg-teal-800 text-teal-100"
-                    : "bg-teal-100 text-teal-900"
-                }`}
-              >
-                <tr>
-                  <th className="px-4 py-2 border-b-2">Resident</th>
-                  <th className="px-4 py-2 border-b-2">Community</th>
-                  <th className="px-4 py-2 border-b-2">Amount</th>
-                  <th className="px-4 py-2 border-b-2">Date</th>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table className="min-w-[540px] w-full text-sm text-left">
+              <thead>
+                <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                  <th className="px-4 py-3.5 font-semibold">Resident</th>
+                  <th className="px-4 py-3.5 font-semibold">Community</th>
+                  <th className="px-4 py-3.5 font-semibold">Amount</th>
+                  <th className="px-4 py-3.5 font-semibold">Date</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {loading ? (
                   <tr>
-                    <td colSpan="4" className="py-4 text-center text-gray-500 dark:text-gray-400">Loading...</td>
+                    <td colSpan="4" className="py-8 text-center text-slate-500 dark:text-slate-400 italic">Loading...</td>
                   </tr>
                 ) : payments.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="py-4 text-center text-gray-500 dark:text-gray-400">No payment records found.</td>
+                    <td colSpan="4" className="py-8 text-center text-slate-500 dark:text-slate-400 italic">No payment records found.</td>
                   </tr>
                 ) : (
-                  payments.map((p) => (
+                  payments.map((p, idx) => (
                     <tr
                       key={p._id}
-                      className={`transition ${
-                        darkMode ? "hover:bg-slate-800" : "hover:bg-teal-50"
-                      }`}
+                      className={`transition-colors ${
+                        idx % 2 === 0
+                          ? "bg-white dark:bg-[#111a2e]"
+                          : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                      } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                     >
-                      <td className="px-4 py-2 border-b">{p.resident?.name || "N/A"}</td>
-                      <td className="px-4 py-2 border-b">{p.community?.name || "N/A"}</td>
-                      <td className="px-4 py-2 border-b font-semibold text-green-600 dark:text-green-400">
-                        â‚¹{p.amount}
+                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">{p.resident?.name || "N/A"}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{p.community?.name || "N/A"}</td>
+                      <td className="px-4 py-3 font-bold text-[#0f766e] dark:text-teal-300">
+                        ₹{p.amount}
                       </td>
-                      <td className="px-4 py-2 border-b">
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {new Date(p.date).toLocaleDateString()}
                       </td>
                     </tr>

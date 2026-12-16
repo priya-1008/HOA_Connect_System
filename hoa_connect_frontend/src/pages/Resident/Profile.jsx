@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -99,67 +99,57 @@ const Profile = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundAttachment: "fixed"
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 pointer-events-none" />
-
-        <main className="relative z-10 p-6 md:p-12 flex flex-col items-center w-full">
-          <section className="w-full max-w-5xl space-y-8">
-            
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-5xl mx-auto">
+          <section className="w-full space-y-6">
             {/* 1. TOP PROFILE HEADER */}
-            <div className="bg-white/30 backdrop-blur-md rounded-2xl shadow-xl p-10 flex flex-col md:flex-row items-center gap-10 border border-white/40">
-              <div className="relative">
-                <img src={avatarUrl} alt="Avatar" className="w-36 h-36 rounded-full border-4 border-emerald-500 bg-white/90 shadow-2xl" />
-                <div className="absolute bottom-1 right-1 bg-emerald-600 p-2 rounded-full border-2 border-white">
-                  <BadgeCheck size={24} className="text-white" />
+            <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 sm:gap-8">
+              <div className="relative shrink-0">
+                <img src={avatarUrl} alt="Avatar" className="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-[#0f766e] bg-slate-100 shadow-md" />
+                <div className="absolute bottom-0 right-0 bg-[#0f766e] p-1.5 rounded-full border-2 border-white dark:border-[#111a2e]">
+                  <BadgeCheck size={18} className="text-white" />
                 </div>
               </div>
 
-              <div className="text-center md:text-left flex-1">
-                <h2 className="text-5xl font-black text-emerald-950 drop-shadow-sm uppercase">
+              <div className="text-center md:text-left flex-1 min-w-0">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white uppercase truncate">
                   {form.name || "Resident"}
                 </h2>
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-5 mt-4">
-                  <span className="bg-emerald-800 text-white px-6 py-2 rounded-xl text-base font-bold tracking-widest uppercase">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-3">
+                  <span className="bg-[#134e4a] text-white px-4 py-1.5 rounded-xl text-xs font-bold tracking-wider uppercase">
                     {profile?.role || "Resident"}
                   </span>
-                  <p className="text-emerald-950 font-extrabold text-xl flex items-center gap-2">
-                    <Calendar size={22} className="text-emerald-800" /> 
+                  <p className="text-slate-600 dark:text-slate-300 font-semibold text-sm flex items-center gap-1.5">
+                    <Calendar size={16} className="text-[#0f766e] dark:text-teal-300" />
                     Joined: {profile ? new Date(profile.createdAt).toLocaleDateString() : "--/--/----"}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* 2. MAIN ACCOUNT SETTINGS (Increased Font & Size) */}
-            <div className="bg-white/40 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/30 overflow-hidden">
-              <div className="bg-emerald-900/90 p-6 text-center">
-                <h3 className="text-3xl font-black text-white tracking-widest uppercase flex items-center justify-center gap-4">
-                  <ShieldCheck size={32} /> Account Settings
+            {/* 2. MAIN ACCOUNT SETTINGS */}
+            <div className="bg-white dark:bg-[#111a2e] rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div className="bg-[#134e4a] dark:bg-[#0d1526] px-6 py-4">
+                <h3 className="text-lg sm:text-xl font-bold text-white tracking-wide flex items-center gap-2.5">
+                  <ShieldCheck size={22} /> Account Settings
                 </h3>
               </div>
 
-              <div className="p-12 md:p-16">
-                {error && <div className="mb-8 bg-red-600 text-white p-5 rounded-xl text-center font-bold text-xl border-2 border-red-400 shadow-lg">{error}</div>}
-                {success && <div className="mb-8 bg-emerald-600 text-white p-5 rounded-xl text-center font-bold text-xl border-2 border-emerald-400 shadow-lg">{success}</div>}
+              <div className="p-5 sm:p-8">
+                {loading && <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Loading profile...</p>}
+                {error && <div className="mb-5 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 p-3.5 rounded-xl text-center font-semibold text-sm border border-red-200 dark:border-red-800">{error}</div>}
+                {success && <div className="mb-5 bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 p-3.5 rounded-xl text-center font-semibold text-sm border border-teal-200 dark:border-teal-800">{success}</div>}
 
-                <form onSubmit={handleUpdate} className="space-y-12">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-10">
+                <form onSubmit={handleUpdate} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {[
-                      { label: "Full Name", name: "name", icon: <User size={26}/>, value: form.name },
-                      { label: "Email Address", name: "email", icon: <Mail size={26}/>, value: form.email },
-                      { label: "Phone Number", name: "phoneNo", icon: <Phone size={26}/>, value: form.phoneNo },
-                      { label: "House / Unit No", name: "houseNumber", icon: <Home size={26}/>, value: form.houseNumber },
+                      { label: "Full Name", name: "name", icon: <User size={18}/>, value: form.name },
+                      { label: "Email Address", name: "email", icon: <Mail size={18}/>, value: form.email },
+                      { label: "Phone Number", name: "phoneNo", icon: <Phone size={18}/>, value: form.phoneNo },
+                      { label: "House / Unit No", name: "houseNumber", icon: <Home size={18}/>, value: form.houseNumber },
                     ].map((field) => (
-                      <div key={field.name} className="flex flex-col gap-4">
-                        <label className="text-emerald-950 font-black text-base uppercase flex items-center gap-3 px-1 tracking-widest">
+                      <div key={field.name} className="flex flex-col gap-1.5">
+                        <label className="text-slate-700 dark:text-slate-300 font-semibold text-xs uppercase flex items-center gap-2 tracking-wider">
                           {field.icon} {field.label}
                         </label>
                         <input
@@ -167,17 +157,17 @@ const Profile = () => {
                           name={field.name}
                           value={field.value}
                           onChange={handleChange}
-                          className="w-full bg-white/90 border-2 border-emerald-100 p-6 rounded-2xl text-emerald-900 font-bold text-2xl focus:bg-white focus:border-emerald-600 focus:ring-8 focus:ring-emerald-500/10 outline-none transition-all shadow-md"
+                          className="w-full bg-white dark:bg-[#17233b] border border-slate-300 dark:border-slate-700 px-4 py-2.5 rounded-xl text-slate-900 dark:text-white font-medium text-sm sm:text-base focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/20 outline-none transition"
                         />
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex justify-center pt-10">
+                  <div className="flex justify-end pt-2">
                     <button
                       disabled={saving}
                       type="submit"
-                      className="bg-emerald-800 hover:bg-emerald-700 text-white font-black py-6 px-24 rounded-2xl shadow-2xl transition-all active:scale-95 disabled:opacity-50 uppercase tracking-[0.3em] text-xl border-b-8 border-emerald-950"
+                      className="w-full sm:w-auto bg-[#0f766e] hover:bg-[#134e4a] text-white font-semibold py-3 px-8 rounded-xl shadow-sm transition active:scale-[0.99] disabled:opacity-50 text-sm sm:text-base"
                     >
                       {saving ? "SAVING DATA..." : "UPDATE PROFILE NOW"}
                     </button>

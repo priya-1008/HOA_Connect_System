@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -13,12 +13,14 @@ import {
 } from "@heroicons/react/24/outline";
 
 const StatCard = ({ title, value, color, icon: Icon }) => (
-  <div className="bg-white/50 backdrop-blur-lg border border-gray-300 rounded-2xl shadow-lg p-6 flex flex-col items-start justify-center hover:scale-[1.02] transition-all duration-300">
-    <div className="flex items-center gap-3 mb-3">
-      <Icon className={`w-8 h-8 ${color}`} />
-      <h3 className="text-xl font-semibold text-gray-700">{title}</h3>
+  <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col items-start justify-center hover:shadow-md transition-all duration-200">
+    <div className="flex items-center gap-3 mb-2">
+      <div className="p-2 rounded-xl bg-teal-50 dark:bg-[#17233b]">
+        <Icon className={`w-6 h-6 ${color}`} />
+      </div>
+      <h3 className="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300">{title}</h3>
     </div>
-    <p className={`text-4xl font-extrabold ${color}`}>{value}</p>
+    <p className={`text-2xl sm:text-3xl font-extrabold ${color} mt-1`}>{value}</p>
   </div>
 );
 
@@ -66,60 +68,59 @@ const Dashboard = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div className="relative flex flex-col min-h-screen overflow-y-auto" style={{ backgroundImage: "url('/Society.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
-        <div className="absolute inset-0 bg-black/40 dark:bg-gray-700/85 pointer-events-none" />
-        
-        <main className="relative z-10 pb-20">
-          <div className="h-[200px] flex items-center justify-center text-center">
-            <h1 className="text-5xl font-bold text-white drop-shadow-xl">Admin Dashboard</h1>
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto space-y-6 pb-10">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Admin Dashboard
+            </h1>
           </div>
 
           {/* Stats Grid */}
-          <section className="px-10 grid grid-cols-1 md:grid-cols-3 gap-6 relative z-20">
-            <StatCard title="Total Notifications" value={data.notifications} color="text-blue-600" icon={BellIcon} />
-            <StatCard title="Total Residents" value={data.residents} color="text-green-600" icon={UsersIcon} />
-            <StatCard title="Complaints" value={data.complaints} color="text-red-600" icon={ClipboardDocumentListIcon} />
-            <StatCard title="Announcements" value={data.announcements} color="text-orange-500" icon={MegaphoneIcon} />
-            <StatCard title="Amenities" value={data.amenities} color="text-teal-600" icon={CalendarDaysIcon} />
-            <StatCard title="Total Payments" value={`â‚¹${data.totalPayments.toLocaleString()}`} color="text-emerald-600" icon={CurrencyDollarIcon} />
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <StatCard title="Total Notifications" value={data.notifications} color="text-blue-600 dark:text-blue-400" icon={BellIcon} />
+            <StatCard title="Total Residents" value={data.residents} color="text-emerald-600 dark:text-emerald-400" icon={UsersIcon} />
+            <StatCard title="Complaints" value={data.complaints} color="text-red-600 dark:text-red-400" icon={ClipboardDocumentListIcon} />
+            <StatCard title="Announcements" value={data.announcements} color="text-orange-500 dark:text-orange-400" icon={MegaphoneIcon} />
+            <StatCard title="Amenities" value={data.amenities} color="text-[#0f766e] dark:text-teal-400" icon={CalendarDaysIcon} />
+            <StatCard title="Total Payments" value={`₹${data.totalPayments.toLocaleString()}`} color="text-emerald-600 dark:text-emerald-400" icon={CurrencyDollarIcon} />
           </section>
 
-          <section className="px-10 mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-20">
-            
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* 1. Monthly Revenue Collection (Area Chart) */}
-            <div className="bg-white/60 backdrop-blur-md border border-gray-300 rounded-2xl p-6 shadow-xl lg:col-span-2">
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Monthly Revenue Trend (â‚¹)</h3>
-              <div className="h-[300px] w-full">
+            <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm lg:col-span-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">Monthly Revenue Trend (₹)</h3>
+              <div className="h-[260px] sm:h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={monthlyPayments}>
                     <defs>
                       <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#0f766e" stopOpacity={0.6}/>
+                        <stop offset="95%" stopColor="#0f766e" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#888" />
-                    <XAxis dataKey="month" tick={{fill: '#374151', fontWeight: 'bold'}} />
-                    <YAxis tick={{fill: '#374151'}} />
-                    <Tooltip contentStyle={{ borderRadius: "10px", border: "none" }} />
-                    <Area type="monotone" dataKey="amount" stroke="#059669" strokeWidth={3} fillOpacity={1} fill="url(#colorAmount)" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#cbd5e1" />
+                    <XAxis dataKey="month" tick={{fill: '#64748b', fontWeight: '600', fontSize: 12}} />
+                    <YAxis tick={{fill: '#64748b', fontSize: 12}} />
+                    <Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid #e2e8f0" }} />
+                    <Area type="monotone" dataKey="amount" stroke="#0f766e" strokeWidth={3} fillOpacity={1} fill="url(#colorAmount)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
             {/* 2. Resources Comparison (Bar Chart) */}
-            <div className="bg-white/60 backdrop-blur-md border border-gray-300 rounded-2xl p-6 shadow-xl">
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Resources Count</h3>
-              <div className="h-[250px] w-full">
+            <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">Resources Count</h3>
+              <div className="h-[240px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={resourceData}>
-                    <XAxis dataKey="name" tick={{fill: '#374151'}} />
-                    <YAxis />
-                    <Tooltip cursor={{fill: 'rgba(0,0,0,0.1)'}} />
-                    <Bar dataKey="count" radius={[10, 10, 0, 0]} barSize={60}>
-                        <Cell fill="#16a34a" />
-                        <Cell fill="#0d9488" />
+                    <XAxis dataKey="name" tick={{fill: '#64748b', fontSize: 12}} />
+                    <YAxis tick={{fill: '#64748b', fontSize: 12}} />
+                    <Tooltip cursor={{fill: 'rgba(15,118,110,0.08)'}} />
+                    <Bar dataKey="count" radius={[10, 10, 0, 0]} barSize={52}>
+                        <Cell fill="#0f766e" />
+                        <Cell fill="#14b8a6" />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -127,9 +128,9 @@ const Dashboard = () => {
             </div>
 
             {/* 3. Communication Distribution (Pie Chart) */}
-            <div className="bg-white/60 backdrop-blur-md border border-gray-300 rounded-2xl p-6 shadow-xl">
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Alert Distribution</h3>
-              <div className="h-[250px] w-full">
+            <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">Alert Distribution</h3>
+              <div className="h-[240px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -137,7 +138,7 @@ const Dashboard = () => {
                       cx="50%" cy="50%"
                       innerRadius={50} outerRadius={80}
                       paddingAngle={5} dataKey="value"
-                      label={({name, percent}) => `${(percent * 100).toFixed(0)}%`}
+                      label={({percent}) => `${(percent * 100).toFixed(0)}%`}
                     >
                       {distributionData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
@@ -148,7 +149,6 @@ const Dashboard = () => {
                 </ResponsiveContainer>
               </div>
             </div>
-
           </section>
         </main>
       </div>

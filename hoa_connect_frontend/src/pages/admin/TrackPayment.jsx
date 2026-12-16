@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -72,95 +72,86 @@ const Payments = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70 pointer-events-none" />
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
 
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8">
-
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Payments
             </h2>
 
             {error && (
-              <div className="text-center pb-3 font-semibold text-lg text-red-600">
+              <div className="mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
                 {error}
               </div>
             )}
 
             {/* ðŸ” SEARCH SECTION */}
-            <div className="w-full mb-8 flex flex-wrap justify-center gap-4">
+            <div className="w-full mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
               {/* Resident Name */}
               <div className="flex flex-col">
-                <label className="text-emerald-900 dark:text-emerald-100 text-xl text-black font-bold mb-1 ml-1">Resident Name</label>
+                <label className="text-slate-700 dark:text-slate-300 text-xs font-semibold mb-1.5">Resident Name</label>
                 <input
                   type="text"
                   placeholder="Search Name..."
                   value={searchName}
                   onChange={(e) => setSearchName(e.target.value)}
-                  className="w-full md:w-64 py-3 px-4 rounded-lg border border-gray-300 shadow bg-white dark:bg-emerald-950/40 dark:text-emerald-100 focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-[#0f766e] outline-none"
                 />
               </div>
 
               {/* From Date */}
               <div className="flex flex-col">
-                <label className="text-emerald-900 dark:text-emerald-100 text-xl font-bold mb-1 ml-1">From Date</label>
+                <label className="text-slate-700 dark:text-slate-300 text-xs font-semibold mb-1.5">From Date</label>
                 <input
                   type="date"
                   value={fromDate}
                   onChange={(e) => setFromDate(e.target.value)}
-                  className="w-full md:w-48 text-black py-3 px-4 rounded-lg border border-gray-300 shadow bg-white dark:bg-emerald-950/40 dark:text-emerald-100 focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-[#0f766e] outline-none"
                 />
               </div>
 
               {/* To Date */}
               <div className="flex flex-col">
-                <label className="text-emerald-900 dark:text-emerald-100 text-xl font-bold mb-1 ml-1">To Date</label>
+                <label className="text-slate-700 dark:text-slate-300 text-xs font-semibold mb-1.5">To Date</label>
                 <input
                   type="date"
                   value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
-                  className="w-full md:w-48 py-3 px-4 text-black rounded-lg border border-gray-300 shadow bg-white dark:bg-emerald-950/40 dark:text-emerald-100 focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-[#0f766e] outline-none"
                 />
               </div>
 
               {/* Reset Button */}
-              <button 
+              <button
                 onClick={() => { setSearchName(""); setFromDate(""); setToDate(""); }}
-                className="mt-6 px-4 py-3 bg-teal-800 hover:bg-teal-900 text-white rounded-lg font-bold shadow-md self-center transition-all"
+                className="w-full lg:w-auto px-5 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-sm font-semibold shadow-sm transition-all"
               >
                 Reset
               </button>
             </div>
 
             {/* PAYMENTS TABLE */}
-            <div className="w-full overflow-x-auto rounded-xl shadow-md border border-gray-200/70 dark:border-gray-700/70">
-              <table className="min-w-full table-fixed text-sm md:text-base">
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[640px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800/90 dark:bg-gray-900 text-white text-base md:text-lg">
-                    <th className="p-4 text-left font-bold w-3/12">Resident</th>
-                    <th className="p-4 text-left font-bold w-3/12">Email</th>
-                    <th className="p-4 text-left font-bold w-2/12">Bill Type</th>
-                    <th className="p-4 text-left font-bold w-2/12">Amount</th>
-                    <th className="p-4 text-center font-bold w-2/12">Payment Date</th>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 text-left font-semibold">Resident</th>
+                    <th className="p-3.5 text-left font-semibold">Email</th>
+                    <th className="p-3.5 text-left font-semibold">Bill Type</th>
+                    <th className="p-3.5 text-left font-semibold">Amount</th>
+                    <th className="p-3.5 text-center font-semibold">Payment Date</th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="text-center py-6 text-emerald-900 dark:text-emerald-100 text-xl font-bold italic">Loading...</td>
+                      <td colSpan={5} className="text-center py-8 text-slate-500 dark:text-slate-400 italic">Loading...</td>
                     </tr>
                   ) : filteredPayments.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-black text-xl">
+                      <td colSpan={5} className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic">
                         No payments found for this selection.
                       </td>
                     </tr>
@@ -170,15 +161,15 @@ const Payments = () => {
                         key={payment._id}
                         className={`transition-colors ${
                           index % 2 === 0
-                            ? "bg-white/100 dark:bg-emerald-900/40"
-                            : "bg-emerald-100/50 dark:bg-emerald-900/60"
-                        } hover:bg-emerald-200/60 dark:hover:bg-emerald-800/70`}
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                       >
-                        <td className="px-4 py-3 text-black font-medium">{payment.user?.name}</td>
-                        <td className="px-4 py-3 text-black">{payment.user?.email}</td>
-                        <td className="px-4 py-3 text-black">{payment.billType}</td>
-                        <td className="px-4 py-3 text-black font-semibold text-emerald-700 dark:text-emerald-300">â‚¹{payment.amount}</td>
-                        <td className="px-4 py-3 font-semibold text-black text-center">{formatDate(payment.transactionDate)}</td>
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{payment.user?.name}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{payment.user?.email}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 capitalize">{payment.billType}</td>
+                        <td className="px-4 py-3 font-bold text-[#0f766e] dark:text-teal-300">₹{payment.amount}</td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-center whitespace-nowrap">{formatDate(payment.transactionDate)}</td>
                       </tr>
                     ))
                   )}

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -133,47 +133,34 @@ const ResidentPayment = () => {
     }
   };
 
-  if (loading) return <h2 className="text-center mt-20">Loading...</h2>;
+  if (loading) return <h2 className="text-center mt-20 text-slate-600 dark:text-slate-300 font-semibold">Loading...</h2>;
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40" />
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          {/* PAYMENT FORM â€” Bigger Width */}
-          <div
-            className="w-full max-w-3xl bg-emerald-100/50 dark:bg-emerald-900/70 dark:border-emerald-800
-                    backdrop-blur-lg p-10 rounded-2xl shadow-xl mb-10"
-          >
-            <h2 className="text-4xl font-extrabold text-center mb-7 text-emerald-900 dark:text-white">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto space-y-6">
+          {/* PAYMENT FORM */}
+          <div className="w-full max-w-2xl mx-auto bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 p-5 sm:p-8 rounded-2xl shadow-sm">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-center mb-6 text-slate-900 dark:text-white tracking-tight">
               Payments
             </h2>
 
             {!showGateway && (
-              <div className="flex flex-col gap-4 mb-8">
+              <div className="flex flex-col gap-4">
                 <input
                   type="number"
                   name="amount"
                   placeholder="Enter Amount"
                   value={form.amount}
                   onChange={handleChange}
-                  className="w-full py-4 px-4 text-black rounded-lg border bg-white shadow"
+                  className="w-full py-3 px-4 text-sm sm:text-base text-slate-900 dark:text-white rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
 
                 <select
                   name="billType"
                   value={form.billType}
                   onChange={handleChange}
-                  className="w-full py-4 px-4 text-black rounded-lg border bg-white shadow"
+                  className="w-full py-3 px-4 text-sm sm:text-base text-slate-900 dark:text-white rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] outline-none focus:ring-2 focus:ring-[#0f766e]"
                 >
                   <option value="">Select Bill Type</option>
                   <option value="maintenance">Maintenance</option>
@@ -187,13 +174,14 @@ const ResidentPayment = () => {
                   name="method"
                   value={form.method}
                   onChange={handleChange}
-                  className="w-full py-4 px-4 text-black rounded-lg border bg-white shadow"
+                  className="w-full py-3 px-4 text-sm sm:text-base text-slate-900 dark:text-white rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] outline-none focus:ring-2 focus:ring-[#0f766e]"
                 >
                   <option value="UPI">UPI</option>
-              </select>
+                </select>
+
                 <button
                   onClick={initiatePayment}
-                  className="w-full py-3 text-xl bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg"
+                  className="w-full py-3 text-base bg-[#0f766e] hover:bg-[#134e4a] text-white font-semibold rounded-xl transition shadow-sm"
                 >
                   Proceed to Pay
                 </button>
@@ -202,18 +190,15 @@ const ResidentPayment = () => {
           </div>
 
           {/* PAYMENT SUMMARY + PAYMENT HISTORY */}
-          <section
-            className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 dark:border-emerald-800
-                    backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8"
-          >
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
             {showGateway && transaction && (
-              <div className="max-w-lg mx-auto bg-white dark:bg-emerald-800 rounded-xl shadow-lg p-6 mb-8">
-                <h3 className="text-3xl font-bold text-center text-emerald-900 dark:text-emerald-100 mb-6">
+              <div className="max-w-lg mx-auto bg-slate-50 dark:bg-[#17233b] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 mb-8 space-y-2 text-sm sm:text-base">
+                <h3 className="text-xl sm:text-2xl font-bold text-center text-[#0f766e] dark:text-teal-300 mb-4">
                   Payment Summary
                 </h3>
 
                 <p>
-                  <strong>Amount:</strong> â‚¹{form.amount}
+                  <strong>Amount:</strong> ₹{form.amount}
                 </p>
                 <p>
                   <strong>Bill Type:</strong> {form.billType}
@@ -221,21 +206,21 @@ const ResidentPayment = () => {
                 <p>
                   <strong>Payment Method:</strong> {form.method}
                 </p>
-                <p>
+                <p className="break-all">
                   <strong>Transaction ID:</strong> {transaction.transactionId}
                 </p>
 
-                <div className="flex flex-col gap-3 mt-6">
+                <div className="flex flex-col sm:flex-row gap-3 pt-4">
                   <button
                     onClick={completePayment}
-                    className="py-3 bg-green-800 hover:bg-green-900 text-white rounded-lg font-bold"
+                    className="flex-1 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl font-semibold transition"
                   >
                     Pay Now
                   </button>
 
                   <button
                     onClick={() => setShowGateway(false)}
-                    className="py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-bold"
+                    className="flex-1 py-2.5 bg-slate-500 hover:bg-slate-600 text-white rounded-xl font-semibold transition"
                   >
                     Cancel
                   </button>
@@ -244,72 +229,90 @@ const ResidentPayment = () => {
             )}
 
             {(error || success) && (
-              <p
-                className={`text-center text-lg font-semibold mb-4 ${
-                  error ? "text-red-600" : "text-green-700"
+              <div
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center text-sm font-semibold ${
+                  error
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
-              </p>
+              </div>
             )}
 
-            {/* FULL WIDTH PAYMENT HISTORY TABLE */}
-            <div className="w-full mb-8">
-              <h2 className="text-3xl font-extrabold text-center mb-6 text-emerald-900 dark:text-white">
+            {/* PAYMENT HISTORY TABLE */}
+            <div className="w-full">
+              <h2 className="text-xl sm:text-2xl font-bold mb-5 text-slate-900 dark:text-white">
                 Payments History
               </h2>
 
-              <table className="w-full border border-gray-300 rounded-xl overflow-hidden bg-white/50 shadow-md">
-                <thead>
-                  <tr className="bg-gray-800 text-white text-lg">
-                    <th className="p-4 y-3 font-medium text-left">
-                      Transaction ID
-                    </th>
-                    <th className="p-4 y-3 font-medium text-left">Amount</th>
-                    <th className="p-4 y-3 font-medium text-left">Bill Type</th>
-                    <th className="p-4 y-3 font-medium text-left">Status</th>
-                    <th className="p-4 y-3 font-medium text-left">Date</th>
-                    <th className="p-4 y-3 font-medium text-center">Receipt</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {payments.length === 0 && (
-                    <tr>
-                      <td colSpan="6" className="p-6 text-black text-center italic">
-                        No payments found.
-                      </td>
+              <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table className="min-w-[680px] w-full text-sm">
+                  <thead>
+                    <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                      <th className="p-3.5 font-semibold text-left">
+                        Transaction ID
+                      </th>
+                      <th className="p-3.5 font-semibold text-left">Amount</th>
+                      <th className="p-3.5 font-semibold text-left">Bill Type</th>
+                      <th className="p-3.5 font-semibold text-left">Status</th>
+                      <th className="p-3.5 font-semibold text-left">Date</th>
+                      <th className="p-3.5 font-semibold text-center">Receipt</th>
                     </tr>
-                  )}
+                  </thead>
 
-                  {payments.map((p) => (
-                    <tr
-                      key={p._id}
-                      className="odd:bg-white even:bg-emerald-100/40"
-                    >
-                      <td className="px-4 text-black py-3">{p.transactionId}</td>
-                      <td className="px-4 text-black py-3">â‚¹{p.amount}</td>
-                      <td className="px-4 text-black py-3">{p.billType}</td>
-                      <td className="px-4 text-black py-3">{p.status}</td>
-                      <td className="px-4 text-black py-3">
-                        {formatDateTime(p.transactionDate)}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        {p.status === "completed" ? (
-                          <button
-                            onClick={() => downloadReceipt(p.transactionId)}
-                            className="bg-green-800 hover:bg-green-900 text-white px-3 py-1 rounded"
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {payments.length === 0 && (
+                      <tr>
+                        <td colSpan="6" className="p-8 text-slate-500 dark:text-slate-400 text-center italic">
+                          No payments found.
+                        </td>
+                      </tr>
+                    )}
+
+                    {payments.map((p, index) => (
+                      <tr
+                        key={p._id}
+                        className={`transition-colors ${
+                          index % 2 === 0
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
+                      >
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-mono text-xs">{p.transactionId}</td>
+                        <td className="px-4 py-3 text-[#0f766e] dark:text-teal-300 font-bold">₹{p.amount}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 capitalize">{p.billType}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                              p.status === "completed"
+                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                : "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
+                            }`}
                           >
-                            Download
-                          </button>
-                        ) : (
-                          "Not Available"
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                            {p.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {formatDateTime(p.transactionDate)}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          {p.status === "completed" ? (
+                            <button
+                              onClick={() => downloadReceipt(p.transactionId)}
+                              className="bg-[#0f766e] hover:bg-[#134e4a] text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+                            >
+                              Download
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-400">Not Available</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
         </main>
