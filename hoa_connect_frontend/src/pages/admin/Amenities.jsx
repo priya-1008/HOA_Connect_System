@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -114,55 +114,45 @@ const Amenities = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70"></div>
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8">
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Amenities
             </h2>
 
             {(error || success) && (
               <div
-                className={`text-center pb-3 font-semibold text-lg ${
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
                   error
-                    ? "text-red-600"
-                    : "text-emerald-700 dark:text-emerald-200"
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
               </div>
             )}
 
-            <div className="w-full overflow-x-auto rounded-xl shadow-md border border-gray-200/70 dark:border-gray-700/70">
-              <table className="min-w-full text-sm md:text-base table-fixed">
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[600px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800/90 dark:bg-gray-900 text-white text-base md:text-lg">
-                    <th className="p-4 font-bold text-left w-3/12">Name</th>
-                    <th className="p-4 font-bold text-left w-5/12">
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 font-semibold text-left">Name</th>
+                    <th className="p-3.5 font-semibold text-left">
                       Description
                     </th>
-                    <th className="p-4 font-bold text-left w-2/12">
+                    <th className="p-3.5 font-semibold text-left">
                       Maintenance Status
                     </th>
                   </tr>
                 </thead>
 
-                <tbody className="align-top">
+                <tbody className="align-top divide-y divide-slate-200 dark:divide-slate-800">
                   {loading ? (
                     <tr>
                       <td
-                        colSpan={4}
-                        className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl"
+                        colSpan={3}
+                        className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic"
                       >
                         Loading...
                       </td>
@@ -170,8 +160,8 @@ const Amenities = () => {
                   ) : amenities.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={4}
-                        className="text-center text-black font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl"
+                        colSpan={3}
+                        className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic"
                       >
                         No amenities found.
                       </td>
@@ -182,25 +172,25 @@ const Amenities = () => {
                         key={a._id}
                         className={`transition-colors ${
                           index % 2 === 0
-                            ? "bg-white dark:bg-emerald-900/40"
-                            : "bg-emerald-100 dark:bg-emerald-900/60"
-                        }`}
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                       >
-                        <td className="px-4 py-3 text-black font-medium break-words">
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold break-words">
                           {a.name}
                         </td>
 
-                        <td className="px-4 py-3 font-medium text-black break-words whitespace-pre-wrap">
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 break-words whitespace-pre-wrap">
                           {a.description}
                         </td>
 
-                        <td className="px-4 py-3 text-black">
+                        <td className="px-4 py-3">
                           <select
                             value={a.maintenanceStatus}
                             onChange={(e) =>
                               handleChange(a._id, e.target.value)
                             }
-                            className="p-2 border text-black rounded-lg w-full"
+                            className="p-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-slate-100 rounded-xl w-full text-sm focus:ring-2 focus:ring-[#0f766e] outline-none"
                           >
                             <option value="">Select Maintenance Status</option>
                             <option value="available">Available</option>

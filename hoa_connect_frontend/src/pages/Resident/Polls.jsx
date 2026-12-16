@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -63,52 +63,35 @@ const Polls = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70 pointer-events-none" />
-
-        <main className="relative z-10 p-6 min-h-screen w-full flex flex-col items-center">
-          <section
-            className="
-          w-full mx-auto
-          bg-emerald-100/50 dark:bg-emerald-900/70
-          dark:border-emerald-800
-          backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8
-        "
-          >
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Society Polls
             </h2>
 
             {(error || success) && (
-              <p
-                className={`text-center font-semibold text-lg mb-4 ${
+              <div
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
                   error
-                    ? "text-red-600"
-                    : "text-emerald-700 dark:text-emerald-300"
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
-              </p>
+              </div>
             )}
 
             {loading && (
-              <p className="text-center text-emerald-900 dark:text-emerald-100 font-medium mb-4">
+              <p className="text-center text-slate-500 dark:text-slate-400 text-sm mb-4">
                 Loading polls...
               </p>
             )}
 
             {/* ROW FORMAT POLLS DISPLAY */}
-            <div className="space-y-6 w-full mt-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full mt-2">
               {polls.length === 0 && !loading && (
-                <p className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-lg">
+                <p className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic lg:col-span-2">
                   No polls found.
                 </p>
               )}
@@ -119,57 +102,55 @@ const Polls = () => {
                 return (
                   <div
                     key={poll._id}
-                    className="bg-white/70 dark:bg-emerald-900/40 shadow-lg rounded-xl p-6 border border-gray-300 dark:border-gray-700"
+                    className="bg-slate-50 dark:bg-[#17233b] rounded-2xl p-5 border border-slate-200 dark:border-slate-700/80 flex flex-col justify-between"
                   >
-                    {/* Question */}
-                    <h3 className="text-xl font-bold text-emerald-900 dark:text-emerald-200 mb-4">
-                      {poll.question}
-                    </h3>
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
+                        {poll.question}
+                      </h3>
 
-                    {/* Options */}
-                    <div className="space-y-3">
-                      {poll.options.map((opt, i) => (
-                        <label
-                          key={i}
-                          className="flex items-center text-lg cursor-pointer"
-                        >
-                          <input
-                            type="radio"
-                            disabled={isVoted}
-                            checked={selectedOption[poll._id] === i}
-                            onChange={() => handleOptionSelect(poll._id, i)}
-                            className="mr-3 h-5 w-5"
-                          />
-                          <span className="font-medium text-gray-800 dark:text-gray-200">
-                            {opt.text}
-                            <span className="ml-2 text-gray-600 text-sm">
-                              ({opt.votes} votes)
+                      <div className="space-y-2.5">
+                        {poll.options.map((opt, i) => (
+                          <label
+                            key={i}
+                            className="flex items-center p-2.5 rounded-xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700 text-sm sm:text-base cursor-pointer hover:border-[#0f766e]"
+                          >
+                            <input
+                              type="radio"
+                              disabled={isVoted}
+                              checked={selectedOption[poll._id] === i}
+                              onChange={() => handleOptionSelect(poll._id, i)}
+                              className="mr-3 h-4 w-4 accent-[#0f766e]"
+                            />
+                            <span className="font-medium text-slate-800 dark:text-slate-200">
+                              {opt.text}
+                              <span className="ml-2 text-slate-500 dark:text-slate-400 text-xs">
+                                ({opt.votes} votes)
+                              </span>
                             </span>
-                          </span>
-                        </label>
-                      ))}
+                          </label>
+                        ))}
+                      </div>
                     </div>
 
-                    {/* Submit Button */}
-                    <div className="mt-5">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
                       {!isVoted ? (
                         <button
                           onClick={() => submitVote(poll._id)}
-                          className="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl transition"
+                          className="px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-semibold rounded-xl transition"
                         >
                           Submit Vote
                         </button>
                       ) : (
-                        <span className="text-emerald-900 dark:text-emerald-300 font-semibold">
-                          âœ” You already voted
+                        <span className="text-[#0f766e] dark:text-teal-300 text-sm font-semibold">
+                          ✔ You already voted
                         </span>
                       )}
-                    </div>
 
-                    {/* Created Date */}
-                    <p className="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                      Created: {new Date(poll.createdAt).toLocaleString()}
-                    </p>
+                      <p className="text-slate-500 dark:text-slate-400 text-xs">
+                        Created: {new Date(poll.createdAt).toLocaleString()}
+                      </p>
+                    </div>
                   </div>
                 );
               })}

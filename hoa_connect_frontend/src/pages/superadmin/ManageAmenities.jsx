@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import HeaderNavbar from "./HeaderNavbar";
@@ -124,25 +124,14 @@ const ManageAmenities = ({ darkMode }) => {
   };
 
   return (
-    <main className="flex-1 overflow-y-auto">
-      <section
-        className={`rounded-xl shadow-lg px-6 py-9 transition-colors duration-300
-        ${
-          darkMode
-            ? "bg-gradient-to-br from-teal-900 via-blue-100 to-teal-900 border border-teal-600"
-            : "bg-gradient-to-br from-teal-900 via-blue-100 to-teal-900 border border-teal-600"
-        }`}
-      >
-        <h1
-          className={`text-4xl font-bold mb-6 text-center ${
-            darkMode ? "text-teal-900" : "text-gray-900"
-          }`}
-        >
+    <main className="max-w-7xl mx-auto">
+      <section className="rounded-2xl shadow-sm p-5 sm:p-8 bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+        <h1 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
           Manage Amenities
         </h1>
 
         {error && (
-          <div className="mb-4 text-red-500 font-medium text-center">
+          <div className="mb-4 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-sm font-semibold text-center">
             {error}
           </div>
         )}
@@ -159,12 +148,7 @@ const ManageAmenities = ({ darkMode }) => {
             placeholder="Amenity Name"
             value={formData.name}
             onChange={handleChange}
-            className={`p-3 border rounded-lg focus:ring-2 focus:ring-teal-400
-              ${
-                darkMode
-                  ? "bg-slate-900 text-teal-100 border-teal-700"
-                  : "bg-white text-gray-900"
-              }`}
+            className="p-3 border border-slate-300 dark:border-slate-700 rounded-xl text-sm sm:text-base bg-white dark:bg-[#17233b] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0f766e] outline-none"
           />
 
           {/* Amenity Description */}
@@ -173,19 +157,15 @@ const ManageAmenities = ({ darkMode }) => {
             placeholder="Amenity Description"
             value={formData.description}
             onChange={handleChange}
-            className={`p-3 border rounded-lg focus:ring-2 focus:ring-teal-400
-              ${
-                darkMode
-                  ? "bg-slate-900 text-teal-100 border-teal-700"
-                  : "bg-white text-gray-900"
-              }`}
+            rows={1}
+            className="p-3 border border-slate-300 dark:border-slate-700 rounded-xl text-sm sm:text-base bg-white dark:bg-[#17233b] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0f766e] outline-none"
           />
 
           {/* Buttons */}
-          <div className="col-span-2 flex gap-3 mt-4 justify-center">
+          <div className="md:col-span-2 flex flex-wrap gap-3 pt-1 justify-end">
             <button
               type="submit"
-              className="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 shadow font-semibold"
+              className="w-full sm:w-auto px-6 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl shadow-sm font-semibold text-sm sm:text-base transition"
             >
               {isEditing ? "Update Amenity" : "Add Amenity"}
             </button>
@@ -198,7 +178,7 @@ const ManageAmenities = ({ darkMode }) => {
                   setEditId(null);
                   setFormData({ name: "", description: "" });
                 }}
-                className="px-6 py-2 bg-teal-300 text-teal-900 rounded-lg hover:bg-teal-400 font-semibold"
+                className="w-full sm:w-auto px-6 py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 font-semibold text-sm sm:text-base transition"
               >
                 Cancel
               </button>
@@ -207,57 +187,53 @@ const ManageAmenities = ({ darkMode }) => {
         </form>
 
         {/* Amenities Table */}
-        <div className="overflow-x-auto rounded-lg shadow">
-          <table className="min-w-full rounded-lg overflow-hidden text-center">
-            <thead
-              className={`${
-                darkMode
-                  ? "bg-teal-800 text-teal-100"
-                  : "bg-teal-100 text-teal-900"
-              }`}
-            >
-              <tr>
-                <th className="px-4 py-2 border-b-2">Name</th>
-                <th className="px-4 py-2 border-b-2">Description</th>
-                <th className="px-4 py-2 border-b-2">Actions</th>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="min-w-[540px] w-full text-sm text-left">
+            <thead>
+              <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                <th className="px-4 py-3.5 font-semibold">Name</th>
+                <th className="px-4 py-3.5 font-semibold">Description</th>
+                <th className="px-4 py-3.5 font-semibold text-center">Actions</th>
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {amenities.length === 0 ? (
                 <tr>
-                  <td colSpan="3" className="text-center py-4">
+                  <td colSpan="3" className="text-center py-8 text-slate-500 dark:text-slate-400 italic">
                     No amenities found.
                   </td>
                 </tr>
               ) : (
-                amenities.map((amenity) => (
+                amenities.map((amenity, idx) => (
                   <tr
                     key={amenity._id}
-                    className={`${
-                      darkMode ? "hover:bg-slate-800" : "hover:bg-teal-50"
-                    } transition`}
+                    className={`transition-colors ${
+                      idx % 2 === 0
+                        ? "bg-white dark:bg-[#111a2e]"
+                        : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                    } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                   >
-                    <td className="px-4 py-2 border-b">{amenity.name}</td>
-                    <td className="px-4 py-2 border-b">
-                      {amenity.description || "â€”"}
+                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">{amenity.name}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                      {amenity.description || "—"}
                     </td>
 
-                    <td className="px-4 py-2 border-b flex justify-center gap-3">
+                    <td className="px-4 py-3 flex justify-center gap-2">
                       <button
                         onClick={() => startEdit(amenity)}
-                        className="p-2 bg-teal-500 text-white rounded hover:bg-teal-600"
+                        className="p-2 bg-[#0f766e] text-white rounded-lg hover:bg-[#134e4a] transition"
                         title="Edit Amenity"
                       >
-                        <PencilSquareIcon className="w-5 h-5" />
+                        <PencilSquareIcon className="w-4 h-4" />
                       </button>
 
                       <button
                         onClick={() => handleDelete(amenity._id)}
-                        className="p-2 bg-red-600 text-white rounded hover:bg-red-700"
+                        className="p-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
                         title="Delete Amenity"
                       >
-                        <TrashIcon className="w-5 h-5" />
+                        <TrashIcon className="w-4 h-4" />
                       </button>
                     </td>
                   </tr>

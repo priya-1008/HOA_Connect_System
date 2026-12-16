@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -51,71 +51,70 @@ const Announcement = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70 pointer-events-none transition-all duration-300" />
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section
-            className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70
-                       dark:border-emerald-800 backdrop-blur-lg rounded-2xl
-                       shadow-xl p-8 my-8"
-          >
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Announcements
             </h2>
 
-            <div className="w-full overflow-x-auto">
-              <table className="min-w-full border border-gray-300 rounded-xl shadow-md overflow-hidden bg-white/70 dark:bg-emerald-900/60">
+            {error && (
+              <div className="mb-4 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-center text-sm font-semibold">
+                {error}
+              </div>
+            )}
+
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[640px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800 text-white text-lg">
-                    <th className="p-4 font-semibold text-left w-1/5">Title</th>
-                    <th className="p-4 font-semibold text-left w-2/5">
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 font-semibold text-left">Title</th>
+                    <th className="p-3.5 font-semibold text-left">
                       Description
                     </th>
-                    <th className="p-4 font-semibold text-left w-1/5">
+                    <th className="p-3.5 font-semibold text-left">
                       Posted By
                     </th>
-                    <th className="p-4 font-semibold text-left w-1/5">Date</th>
+                    <th className="p-3.5 font-semibold text-left">Date</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {announcements.length === 0 && (
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-8 text-slate-500 dark:text-slate-400 italic">
+                        Loading announcements...
+                      </td>
+                    </tr>
+                  ) : announcements.length === 0 ? (
                     <tr>
                       <td
                         colSpan={4}
-                        className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl"
+                        className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic"
                       >
                         No announcements found.
                       </td>
                     </tr>
+                  ) : (
+                    announcements.map((a, index) => (
+                      <tr
+                        key={a._id}
+                        className={`transition-colors ${
+                          index % 2 === 0
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
+                      >
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{a.title}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{a.description}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          {a.createdBy ? a.createdBy.name : "N/A"}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {formatDateTime(a.createdAt)}
+                        </td>
+                      </tr>
+                    ))
                   )}
-
-                  {announcements.map((a, index) => (
-                    <tr
-                      key={a._id}
-                      className={`${
-                        index % 2 === 0
-                          ? "bg-white/70 dark:bg-emerald-900/40"
-                          : "bg-emerald-100/70 dark:bg-emerald-900/60"
-                      } hover:bg-emerald-200/60`}
-                    >
-                      <td className="px-4 py-3 text-black font-medium">{a.title}</td>
-                      <td className="px-4 py-3 text-black font-medium">{a.description}</td>
-                      <td className="px-4 py-3  text-black font-medium">
-                        {a.createdBy ? a.createdBy.name : "N/A"}
-                      </td>
-                      <td className="px-4 py-3 text-black font-medium">
-                        {formatDateTime(a.createdAt)}
-                      </td>
-                    </tr>
-                  ))}
                 </tbody>
               </table>
             </div>

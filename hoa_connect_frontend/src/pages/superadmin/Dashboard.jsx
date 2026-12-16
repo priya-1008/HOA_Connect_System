@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -14,25 +14,12 @@ import {
 } from "recharts";
 import HeaderNavbar from "./HeaderNavbar";
 
-// ðŸ”¹ Reusable Stat Card
-const StatCard = ({ title, value, color, darkMode }) => (
-  <div
-    className={`p-6 rounded-xl shadow-lg transition-colors duration-300 ${
-      darkMode
-        ? "bg-gradient-to-br from-gray-700 via-gray-900 to-gray-700 text-gray-700 border border-gray-300"
-        : "bg-gradient-to-br from-teal-100 via-indigo-50 to-teal-900 text-violet-900 border border-violet-300"
-    }`}
-  >
-    <p
-      className={`${
-        darkMode
-          ? "text-xl font-medium mb-1 text-white"
-          : " text-black text-xl font-medium mb-1"
-      }`}
-    >
+const StatCard = ({ title, value, color }) => (
+  <div className="p-5 sm:p-6 rounded-2xl shadow-sm bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+    <p className="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300">
       {title}
     </p>
-    <h2 className={`text-4xl font-extrabold mt-2 ${color}`}>{value}</h2>
+    <h2 className={`text-2xl sm:text-3xl font-extrabold mt-2 ${color}`}>{value}</h2>
   </div>
 );
 
@@ -79,82 +66,57 @@ const Dashboard = () => {
 
   return (
     <HeaderNavbar darkMode={darkMode} setDarkMode={setDarkMode}>
-      <main className="flex-1 overflow-y-auto space-y-10">
+      <main className="max-w-7xl mx-auto space-y-6">
         {/* Dashboard Header */}
-        <h1
-          className={`text-5xl font-extrabold mb-4 flext item-center pb-2
-          ${
-            darkMode
-              ? "border-gray-700 text-white"
-              : "border-gray-200 text-gray-900"
-          }`}
-        >
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Super Admin Dashboard
         </h1>
 
         {/* Stat Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           <StatCard
             title="Total Communities"
             value={stats.totalCommunities}
-            color="text-blue-600"
-            darkMode={darkMode}
+            color="text-blue-600 dark:text-blue-400"
           />
           <StatCard
             title="HOA Admins"
             value={stats.totalHOAAdmins}
-            color="text-purple-600"
-            darkMode={darkMode}
+            color="text-purple-600 dark:text-purple-400"
           />
           <StatCard
             title="Total Amenities"
             value={stats.totalAmenities}
-            color="text-green-600"
-            darkMode={darkMode}
+            color="text-[#0f766e] dark:text-teal-400"
           />
         </div>
 
-        {/* Analytics Section - UI Kept Exactly Same */}
-        <section
-          className={`rounded-xl shadow-xl p-8 transition-colors
-          ${
-            darkMode
-              ? "bg-gradient-to-br from-gray-900 via-gray-900 to-gray-900 border border-teal-600"
-              : "bg-gradient-to-br from-gray-300 via-blue-100 to-gray-300 border border-gray-300"
-          }`}
-        >
-          <h3
-            className={`text-2xl font-semibold mb-4 border-b pb-2
-          ${
-            darkMode
-              ? "border-gray-700 text-white"
-              : "border-gray-200 text-gray-900"
-          }`}
-          >
+        {/* Analytics Section */}
+        <section className="rounded-2xl shadow-sm p-5 sm:p-6 bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 transition-colors">
+          <h3 className="text-lg sm:text-xl font-bold mb-4 border-b border-slate-200 dark:border-slate-800 pb-3 text-slate-900 dark:text-white">
             Global Analytics Overview
           </h3>
 
-          {/* Replaced Placeholder with Recharts */}
-          <div className="h-[300px] w-full mt-6">
+          <div className="h-[260px] sm:h-[300px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#ffffff44"
+                  stroke={darkMode ? "#334155" : "#e2e8f0"}
                 />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: darkMode ? "#fff" : "#111" }}
+                  tick={{ fill: darkMode ? "#cbd5e1" : "#475569", fontSize: 12 }}
                   axisLine={false}
                 />
                 <YAxis
-                  tick={{ fill: darkMode ? "#fff" : "#111" }}
+                  tick={{ fill: darkMode ? "#cbd5e1" : "#475569", fontSize: 12 }}
                   axisLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: "transparent" }}
-                  contentStyle={{ borderRadius: "10px", border: "none" }}
+                  cursor={{ fill: "rgba(15,118,110,0.08)" }}
+                  contentStyle={{ borderRadius: "10px", border: "1px solid #e2e8f0" }}
                 />
                 <Bar dataKey="count" radius={[10, 10, 0, 0]}>
                   {chartData.map((entry, index) => (

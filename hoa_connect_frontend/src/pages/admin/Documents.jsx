@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -105,28 +105,19 @@ const Documents = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70 pointer-events-none" />
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8">
-
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Documents
             </h2>
 
             {(error || success) && (
               <div
-                className={`text-center pb-3 font-semibold text-lg ${
-                  error ? "text-red-600" : "text-emerald-700 dark:text-emerald-200"
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
+                  error
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
@@ -148,7 +139,7 @@ const Documents = () => {
                   required
                   value={form.title}
                   onChange={handleChange}
-                  className="flex-1 rounded-lg border border-gray-300 py-3 px-4 text-lg font-semibold bg-white dark:bg-emerald-950/30 dark:text-emerald-100 shadow"
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2.5 px-4 text-sm sm:text-base font-medium bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
 
                 <input
@@ -159,23 +150,22 @@ const Documents = () => {
                   required
                   value={form.description}
                   onChange={handleChange}
-                  className="flex-1 rounded-lg border border-gray-300 py-3 px-4 text-lg bg-white dark:bg-emerald-950/30 dark:text-emerald-100 shadow"
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2.5 px-4 text-sm sm:text-base bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
               </div>
 
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-                required
-                onChange={handleChange}
-                className="rounded-lg border text-black border-gray-300 py-3 px-4 text-lg bg-white dark:bg-emerald-950/30 dark:text-emerald-100 shadow"
-              />
-
-              <div className="flex justify-center">
+              <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                  required
+                  onChange={handleChange}
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2 px-3 text-sm bg-slate-50 dark:bg-[#17233b] text-slate-800 dark:text-slate-100"
+                />
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-6 py-3 text-xl bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold disabled:opacity-70"
+                  className="w-full sm:w-auto px-6 py-2.5 text-sm sm:text-base bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl font-semibold disabled:opacity-70 transition shadow-sm"
                 >
                   {loading ? "Uploading..." : "UPLOAD"}
                 </button>
@@ -183,68 +173,66 @@ const Documents = () => {
             </form>
 
             {/* DOCUMENTS TABLE */}
-            <div className="w-full">
-              <div className="w-full overflow-x-auto rounded-xl shadow-md border border-gray-200/70 dark:border-gray-700/70 mt-4">
-                <table className="min-w-full table-fixed text-sm md:text-base">
-                  <thead>
-                    <tr className="bg-gray-800/90 dark:bg-gray-900 text-white text-base md:text-lg">
-                      <th className="p-4 text-left font-bold w-2/12">Title</th>
-                      <th className="p-4 text-left font-bold w-4/12">Description</th>
-                      <th className="p-4 text-left font-bold w-2/12">File Type</th>
-                      <th className="p-4 text-left font-bold w-3/12">Uploaded By</th>
-                      <th className="p-4 text-center font-bold w-1/12">Actions</th>
-                    </tr>
-                  </thead>
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[680px] w-full text-sm">
+                <thead>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 text-left font-semibold">Title</th>
+                    <th className="p-3.5 text-left font-semibold">Description</th>
+                    <th className="p-3.5 text-left font-semibold">File Type</th>
+                    <th className="p-3.5 text-left font-semibold">Uploaded By</th>
+                    <th className="p-3.5 text-center font-semibold">Actions</th>
+                  </tr>
+                </thead>
 
-                  <tbody>
-                    {loading && documents.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl"
-                        >
-                          Loading...
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {loading && documents.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic"
+                      >
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : documents.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic"
+                      >
+                        No documents found.
+                      </td>
+                    </tr>
+                  ) : (
+                    documents.map((doc, index) => (
+                      <tr
+                        key={doc._id}
+                        className={`transition-colors ${
+                          index % 2 === 0
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
+                      >
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{doc.title}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{doc.description}</td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{doc.fileType}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          {doc.user?.name} ({doc.user?.email})
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <button
+                            onClick={() => handleDelete(doc._id)}
+                            className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold text-xs sm:text-sm transition"
+                          >
+                            Delete
+                          </button>
                         </td>
                       </tr>
-                    ) : documents.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl"
-                        >
-                          No documents found.
-                        </td>
-                      </tr>
-                    ) : (
-                      documents.map((doc, index) => (
-                        <tr
-                          key={doc._id}
-                          className={`transition-colors ${
-                            index % 2 === 0
-                              ? "bg-white/100 dark:bg-emerald-900/40"
-                              : "bg-emerald-100/50 dark:bg-emerald-900/60"
-                          } hover:bg-emerald-200/60 dark:hover:bg-emerald-800/70`}
-                        >
-                          <td className="px-4 py-3 text-black font-medium">{doc.title}</td>
-                          <td className="px-4 py-3 text-black font-medium">{doc.description}</td>
-                          <td className="px-4 py-3 text-black font-medium">{doc.fileType}</td>
-                          <td className="px-4 py-3 text-black font-medium">
-                            {doc.user?.name} ({doc.user?.email})
-                          </td>
-                          <td className="px-4 py-3 text-center text-black font-medium">
-                            <button
-                              onClick={() => handleDelete(doc._id)}
-                              className="px-4 py-2 bg-green-900 hover:bg-red-700 text-white rounded-lg font-semibold"
-                            >
-                              Delete
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </section>
         </main>

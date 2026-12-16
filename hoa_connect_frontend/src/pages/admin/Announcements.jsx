@@ -1,4 +1,4 @@
-﻿/* --- SAME IMPORTS & LOGIC --- */
+/* --- SAME IMPORTS & LOGIC --- */
 import { API_BASE_URL } from "../../api/axios";
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
@@ -86,19 +86,10 @@ const Announcement = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70 pointer-events-none transition-all duration-300" />
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8">
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Announcements
             </h2>
 
@@ -110,7 +101,7 @@ const Announcement = () => {
                   name="title"
                   maxLength={50}
                   required
-                  className="flex-1 rounded-lg border border-gray-300 py-3 px-4 text-lg font-semibold bg-white dark:bg-emerald-950/30 dark:text-emerald-100 shadow"
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2.5 px-4 text-sm sm:text-base font-medium bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                   placeholder="Title"
                   onChange={handleChange}
                   value={form.title}
@@ -120,17 +111,17 @@ const Announcement = () => {
                   maxLength={500}
                   required
                   rows={1}
-                  className="flex-1 rounded-lg border border-gray-300 py-3 px-4 text-lg bg-white dark:bg-emerald-950/30 dark:text-emerald-100 shadow"
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2.5 px-4 text-sm sm:text-base bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                   placeholder="Description"
                   onChange={handleChange}
                   value={form.description}
                 />
               </div>
-              <div className="flex justify-center">
+              <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="text-xl py-3 px-4 bg-teal-700 hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-emerald-900 text-white rounded-lg font-bold transition"
+                  className="w-full sm:w-auto text-sm sm:text-base py-2.5 px-6 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl font-semibold transition shadow-sm"
                 >
                   {loading ? "Posting..." : "POST"}
                 </button>
@@ -139,10 +130,10 @@ const Announcement = () => {
 
             {(error || success) && (
               <div
-                className={`text-center pb-3 font-semibold text-lg ${
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
                   error
-                    ? "text-red-600"
-                    : "text-emerald-700 dark:text-emerald-200"
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
@@ -150,59 +141,57 @@ const Announcement = () => {
             )}
 
             {/* â­ UPDATED TABLE (MATCHING RESIDENTS PAGE CSS) â­ */}
-            <div className="w-full overflow-x-auto">
-              <div className="rounded-xl shadow-md border border-gray-300/60 dark:border-gray-700/70 overflow-hidden">
-                <table className="min-w-full table-auto bg-white/70 dark:bg-emerald-950/40">
-                  <thead>
-                    <tr className="bg-gray-800 text-white text-lg">
-                      <th className="p-4 font-semibold text-left">Title</th>
-                      <th className="p-4 font-semibold text-left">Description</th>
-                      <th className="p-4 font-semibold text-left">Posted By</th>
-                      <th className="p-4 font-semibold text-left">Date</th>
-                    </tr>
-                  </thead>
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[640px] w-full text-sm">
+                <thead>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 font-semibold text-left">Title</th>
+                    <th className="p-3.5 font-semibold text-left">Description</th>
+                    <th className="p-3.5 font-semibold text-left">Posted By</th>
+                    <th className="p-3.5 font-semibold text-left">Date</th>
+                  </tr>
+                </thead>
 
-                  <tbody>
-                    {initialLoading ? (
-                      <tr>
-                        <td colSpan={4} className="text-center py-6 text-emerald-900 dark:text-emerald-100 italic text-lg">
-                          Loading...
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {initialLoading ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-8 text-slate-500 dark:text-slate-400 italic">
+                        Loading...
+                      </td>
+                    </tr>
+                  ) : announcements.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-8 text-slate-500 dark:text-slate-400 italic">
+                        No announcements found.
+                      </td>
+                    </tr>
+                  ) : (
+                    announcements.map((a, idx) => (
+                      <tr
+                        key={a._id}
+                        className={`transition-colors ${
+                          idx % 2 === 0
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
+                      >
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{a.title}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{a.description}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          {a.createdBy
+                            ? `${a.createdBy.name} (${a.createdBy.email})`
+                            : "N/A"}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {a.createdAt
+                            ? new Date(a.createdAt).toLocaleString()
+                            : ""}
                         </td>
                       </tr>
-                    ) : announcements.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="text-center py-6 text-emerald-900 dark:text-emerald-100 italic text-lg">
-                          No announcements found.
-                        </td>
-                      </tr>
-                    ) : (
-                      announcements.map((a, idx) => (
-                        <tr
-                          key={a._id}
-                          className={`text-sm md:text-base transition-colors ${
-                            idx % 2 === 0
-                              ? "bg-white/70 dark:bg-emerald-900/40"
-                              : "bg-emerald-100/60 dark:bg-emerald-900/60"
-                          } hover:bg-emerald-200/60 dark:hover:bg-emerald-800/70`}
-                        >
-                          <td className="px-4 py-3 text-black font-medium">{a.title}</td>
-                          <td className="px-4 py-3 text-black font-medium">{a.description}</td>
-                          <td className="px-4 py-3 text-black font-medium">
-                            {a.createdBy
-                              ? `${a.createdBy.name} (${a.createdBy.email})`
-                              : "N/A"}
-                          </td>
-                          <td className="px-4 py-3 text-black">
-                            {a.createdAt
-                              ? new Date(a.createdAt).toLocaleString()
-                              : ""}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </section>
         </main>

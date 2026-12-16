@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -100,36 +100,19 @@ const Complaints = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70 pointer-events-none transition-all duration-300" />
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section
-            className="
-              w-full mx-auto
-              bg-emerald-100/50 dark:bg-emerald-900/70
-              dark:border-emerald-800
-              backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8
-            "
-          >
-            <h2 className="text-4xl font-extrabold mb-7 text-emerald-900 dark:text-emerald-100 text-center tracking-wider">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Complaints
             </h2>
 
             {(error || success) && (
               <div
-                className={`text-center pb-3 font-semibold text-lg ${
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
                   error
-                    ? "text-red-600"
-                    : "text-emerald-700 dark:text-emerald-200"
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
@@ -137,16 +120,16 @@ const Complaints = () => {
             )}
 
             {/* ðŸ” SEARCH INPUTS */}
-            <div className="flex flex-col md:flex-row gap-4 mb-6 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 mb-6">
               <input
                 type="text"
                 placeholder="Search by Resident Name..."
-                className="w-full md:w-80 bg-white dark:bg-emerald-950/40 px-4 py-3 font-medium border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 text-emerald-900 dark:text-emerald-100"
+                className="w-full sm:flex-1 bg-white dark:bg-[#17233b] px-4 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-[#0f766e] text-slate-900 dark:text-slate-100 outline-none"
                 value={searchName}
                 onChange={(e) => setSearchName(e.target.value)}
               />
               <select
-                className="w-full md:w-64 bg-white dark:bg-emerald-950/40 px-4 py-3 font-medium border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 text-emerald-900 dark:text-emerald-100 cursor-pointer"
+                className="w-full sm:w-56 bg-white dark:bg-[#17233b] px-4 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-[#0f766e] text-slate-900 dark:text-slate-100 cursor-pointer outline-none"
                 value={searchStatus}
                 onChange={(e) => setSearchStatus(e.target.value)}
               >
@@ -158,27 +141,27 @@ const Complaints = () => {
             </div>
 
             {/* TABLE */}
-            <div className="w-full overflow-x-auto rounded-xl shadow-md border border-gray-200/70 dark:border-gray-700/70">
-              <table className="min-w-full text-sm md:text-base table-fixed">
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[680px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800/90 dark:bg-gray-900 text-white text-base md:text-lg">
-                    <th className="p-4 font-bold text-left w-2/12">Subject</th>
-                    <th className="p-4 font-bold text-left w-4/12">Description</th>
-                    <th className="p-4 font-bold text-left w-2/12">Raised By</th>
-                    <th className="p-4 font-bold text-center w-2/12">Status</th>
-                    <th className="p-4 font-bold text-center w-2/12">Date</th>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 font-semibold text-left">Subject</th>
+                    <th className="p-3.5 font-semibold text-left">Description</th>
+                    <th className="p-3.5 font-semibold text-left">Raised By</th>
+                    <th className="p-3.5 font-semibold text-center">Status</th>
+                    <th className="p-3.5 font-semibold text-center">Date</th>
                   </tr>
                 </thead>
-                <tbody className="align-top">
+                <tbody className="align-top divide-y divide-slate-200 dark:divide-slate-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl">
+                      <td colSpan={5} className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic">
                         Loading...
                       </td>
                     </tr>
                   ) : filteredComplaints.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="text-center font-bold py-6 text-emerald-900/80 dark:text-emerald-100/80 italic text-xl">
+                      <td colSpan={5} className="text-center font-medium py-8 text-slate-500 dark:text-slate-400 italic">
                         No complaints found.
                       </td>
                     </tr>
@@ -186,28 +169,28 @@ const Complaints = () => {
                     filteredComplaints.map((c, index) => (
                       <tr
                         key={c._id}
-                        className={`text-sm md:text-base transition-colors ${
+                        className={`transition-colors ${
                           index % 2 === 0
-                            ? "bg-white/100 dark:bg-emerald-900/40"
-                            : "bg-emerald-100/50 dark:bg-emerald-900/60"
-                        } hover:bg-emerald-200/60 dark:hover:bg-emerald-800/70`}
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                       >
-                        <td className="px-4 py-3 font-medium text-black  text-left">{c.subject}</td>
-                        <td className="px-4 py-3 font-medium text-black break-words">{c.description}</td>
-                        <td className="px-4 py-3 font-medium text-black text-left">{c.user?.name}</td>
-                        <td className="px-4 py-3 font-mediumtext-black text-center">
+                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100 text-left">{c.subject}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 break-words">{c.description}</td>
+                        <td className="px-4 py-3 text-slate-700 dark:text-slate-200 text-left">{c.user?.name}</td>
+                        <td className="px-4 py-3 text-center">
                           <select
                             value={c.status || "Pending"}
                             onChange={(e) => handleStatusChange(c._id, e.target.value)}
                             disabled={updatingId === c._id}
-                            className="w-full bg-white dark:bg-emerald-950/40 text-black border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                            className="w-full min-w-[130px] bg-white dark:bg-[#17233b] text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e] cursor-pointer"
                           >
                             <option value="Pending">Pending</option>
                             <option value="In Progress">In Progress</option>
                             <option value="Resolved">Resolved</option>
                           </select>
                         </td>
-                        <td className="p-4 py-3 text-black font-medium text-center">
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-center whitespace-nowrap">
                           {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : ""}
                         </td>
                       </tr>

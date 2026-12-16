@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -83,27 +83,19 @@ const Amenities = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/70" />
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8">
-            <h2 className="text-4xl font-extrabold mb-7 text-center text-emerald-900 dark:text-emerald-100">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto space-y-6">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
               Amenities
             </h2>
 
             {(error || success) && (
               <div
-                className={`text-center pb-3 font-semibold text-lg ${
-                  error ? "text-red-600" : "text-emerald-700"
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
+                  error
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
                 }`}
               >
                 {error || success}
@@ -111,28 +103,28 @@ const Amenities = () => {
             )}
 
             {loading && (
-              <p className="text-center text-emerald-900 dark:text-emerald-100">
+              <p className="text-center text-slate-500 dark:text-slate-400 text-sm mb-4">
                 Loading amenities...
               </p>
             )}
 
-            <div className="w-full overflow-x-auto">
-              <table className="min-w-full rounded-xl shadow-md bg-white/60 dark:bg-emerald-950/40">
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[600px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800 text-white text-lg">
-                    <th className="p-4 font-semibold text-left">Name</th>
-                    <th className="p-4 font-semibold text-left">Description</th>
-                    <th className="p-4 font-semibold text-left">Maintenance</th>
-                    <th className="p-4 font-semibold text-center">Action</th>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 font-semibold text-left">Name</th>
+                    <th className="p-3.5 font-semibold text-left">Description</th>
+                    <th className="p-3.5 font-semibold text-left">Maintenance</th>
+                    <th className="p-3.5 font-semibold text-center">Action</th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {!loading && amenities.length === 0 && (
                     <tr>
                       <td
                         colSpan={4}
-                        className="text-center py-6 italic font-bold"
+                        className="text-center py-8 italic font-medium text-slate-500 dark:text-slate-400"
                       >
                         No amenities found.
                       </td>
@@ -142,19 +134,19 @@ const Amenities = () => {
                   {amenities.map((a, index) => (
                     <tr
                       key={a._id}
-                      className={`${
+                      className={`transition-colors ${
                         index % 2 === 0
-                          ? "bg-white/70 dark:bg-emerald-900/40"
-                          : "bg-emerald-100/70 dark:bg-emerald-900/60"
-                      } hover:bg-emerald-200/60`}
+                          ? "bg-white dark:bg-[#111a2e]"
+                          : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                      } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                     >
-                      <td className="px-4 py-3 text-black font-medium">{a.name}</td>
-                      <td className="px-4 py-3 text-black font-medium">{a.description}</td>
-                      <td className="px-4 py-3 text-black font-medium capitalize">
+                      <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{a.name}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{a.description}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-200 capitalize">
                         {a.maintenanceStatus || "available"}
                       </td>
 
-                      <td className="px-4 py-3 text-black text-center">
+                      <td className="px-4 py-3 text-center">
                         <button
                           onClick={() => {
                             setSelectedAmenity(a);
@@ -162,10 +154,10 @@ const Amenities = () => {
                             setSuccess("");
                           }}
                           disabled={a.maintenanceStatus !== "available"}
-                          className={`px-4 py-2 rounded text-white font-semibold ${
+                          className={`px-4 py-1.5 rounded-lg text-white font-semibold text-xs sm:text-sm transition ${
                             a.maintenanceStatus === "available"
-                              ? "bg-green-800 hover:bg-green-900"
-                              : "bg-gray-400 cursor-not-allowed"
+                              ? "bg-[#0f766e] hover:bg-[#134e4a]"
+                              : "bg-slate-400 cursor-not-allowed"
                           }`}
                         >
                           {a.maintenanceStatus === "available"
@@ -180,28 +172,27 @@ const Amenities = () => {
             </div>
           </section>
 
-          {/* â˜…â˜…â˜…â˜…â˜… NEW SECTION: SHOW MY BOOKINGS TABLE â˜…â˜…â˜…â˜…â˜… */}
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/70 backdrop-blur-lg rounded-2xl shadow-xl p-8 mb-10">
-            <h3 className="text-3xl font-extrabold text-center text-emerald-900 dark:text-emerald-100 mb-7">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
               My Booked Amenities
             </h3>
 
-            <div className="w-full overflow-x-auto">
-              <table className="min-w-full bg-white/60 dark:bg-emerald-950/40 rounded-xl shadow-md">
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[540px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800 text-white text-lg">
-                    <th className="p-4 text-left">Amenity</th>
-                    <th className="p-4 text-left">Description</th>
-                    <th className="p-4 text-left">Booking Date</th>
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 text-left font-semibold">Amenity</th>
+                    <th className="p-3.5 text-left font-semibold">Description</th>
+                    <th className="p-3.5 text-left font-semibold">Booking Date</th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {myBookings.length === 0 && (
                     <tr>
                       <td
                         colSpan={3}
-                        className="text-center py-6 italic text-black font-semibold"
+                        className="text-center py-8 italic text-slate-500 dark:text-slate-400 font-medium"
                       >
                         No booked amenities found.
                       </td>
@@ -211,17 +202,17 @@ const Amenities = () => {
                   {myBookings.map((b, i) => (
                     <tr
                       key={b._id}
-                      className={`${
+                      className={`transition-colors ${
                         i % 2 === 0
-                          ? "bg-white/70 dark:bg-emerald-900/40"
-                          : "bg-emerald-100/70 dark:bg-emerald-900/60"
+                          ? "bg-white dark:bg-[#111a2e]"
+                          : "bg-slate-50/70 dark:bg-[#17233b]/60"
                       }`}
                     >
-                      <td className="px-4 py-3 text-black font-medium">
+                      <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">
                         {b.amenity?.name}
                       </td>
-                      <td className="px-4 py-3 text-black font-medium">{b.amenity?.description}</td>
-                      <td className="px-4 py-3 text-black font-medium">
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{b.amenity?.description}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {b.bookingDate?.substring(0, 10)}
                       </td>
                     </tr>
@@ -232,30 +223,30 @@ const Amenities = () => {
           </section>
 
           {selectedAmenity && (
-            <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
-              <div className="bg-white dark:bg-emerald-900 rounded-xl p-6 w-full max-w-md">
-                <h3 className="text-2xl font-bold text-center mb-4">
+            <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex justify-center items-center z-50 p-4">
+              <div className="bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white text-center mb-4">
                   Book Amenity
                 </h3>
 
-                <p className="mb-2 font-medium">
+                <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
                   Amenity:{" "}
-                  <span className="font-bold">{selectedAmenity.name}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{selectedAmenity.name}</span>
                 </p>
 
-                <label className="block font-semibold mb-1">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                   Booking Date:
                 </label>
                 <input
                   type="date"
                   value={bookingDate}
                   onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full p-2 rounded border"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
 
-                <div className="flex justify-between mt-5">
+                <div className="flex justify-end gap-3 mt-6">
                   <button
-                    className="px-5 py-2 bg-gray-500 text-white rounded-lg"
+                    className="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-xl text-sm font-semibold"
                     onClick={() => {
                       setSelectedAmenity(null);
                       setBookingDate("");
@@ -265,7 +256,7 @@ const Amenities = () => {
                   </button>
 
                   <button
-                    className="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+                    className="px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-sm font-semibold"
                     onClick={handleBookAmenity}
                   >
                     {bookingLoading ? "Booking..." : "Book Now"}

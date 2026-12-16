@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -125,31 +125,21 @@ const SystemNotification = () => {
 
   return (
     <HeaderNavbar darkMode={darkMode} setDarkMode={setDarkMode}>
-      <main className="flex-1 overflow-y-auto space-y-10 p-4 md:p-6">
-        <section
-          className={`rounded-xl shadow-xl p-6 md:p-8 transition-colors ${
-            darkMode
-              ? "bg-gradient-to-br from-teal-900 via-blue-100 to-teal-900 border border-teal-600"
-              : "bg-gradient-to-br from-teal-900 via-blue-100 to-teal-900 border border-teal-600"
-          }`}
-        >
-          <h2 className="text-4xl font-bold mb-4 text-center text-gray-900">
+      <main className="max-w-7xl mx-auto">
+        <section className="rounded-2xl shadow-sm p-5 sm:p-8 bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 transition-colors">
+          <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
             System Notifications
           </h2>
 
           <form
             onSubmit={sendNotification}
-            className="flex flex-col gap-3 mb-6"
+            className="flex flex-col gap-4 mb-6"
           >
             <div className="flex flex-col md:flex-row gap-3">
               <input
                 type="text"
                 placeholder="Notification title"
-                className={`border p-3 rounded flex-1 ${
-                  darkMode
-                    ? "bg-gray-700 text-gray-200 border-gray-800"
-                    : "bg-white border-gray-300"
-                }`}
+                className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white p-3 rounded-xl flex-1 text-sm sm:text-base outline-none focus:ring-2 focus:ring-[#0f766e]"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -157,96 +147,74 @@ const SystemNotification = () => {
               <input
                 type="text"
                 placeholder="Notification message"
-                className={`border p-3 rounded flex-1 ${
-                  darkMode
-                    ? "bg-gray-700 text-gray-200 border-gray-800"
-                    : "bg-white border-gray-300"
-                }`}
+                className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white p-3 rounded-xl flex-1 text-sm sm:text-base outline-none focus:ring-2 focus:ring-[#0f766e]"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
             </div>
 
-            {/* ðŸ”¥ FIXED: COMMUNITY DROPDOWN */}
-            <select
-              className={`p-3 rounded border ${
-                darkMode
-                  ? "bg-gray-700 text-gray-200 border-gray-800"
-                  : "bg-white border-gray-300"
-              }`}
-              value={selectedCommunity}
-              onChange={(e) => setSelectedCommunity(e.target.value)}
-            >
-              <option value="">All Communities</option>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <select
+                className="flex-1 p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm sm:text-base outline-none focus:ring-2 focus:ring-[#0f766e]"
+                value={selectedCommunity}
+                onChange={(e) => setSelectedCommunity(e.target.value)}
+              >
+                <option value="">All Communities</option>
 
-              {communities.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name} {/* FIXED LINE */}
-                </option>
-              ))}
-            </select>
+                {communities.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
 
-            <button
-              type="submit"
-              className="w-full md:w-auto bg-teal-700 text-white px-5 py-2 rounded-lg hover:bg-teal-800 shadow font-semibold"
-            >
-              Send
-            </button>
+              <button
+                type="submit"
+                className="w-full sm:w-auto bg-[#0f766e] hover:bg-[#134e4a] text-white px-6 py-3 rounded-xl shadow-sm font-semibold text-sm sm:text-base transition"
+              >
+                Send
+              </button>
+            </div>
           </form>
 
           <div className="mb-4">
             <input
               type="text"
               placeholder="Search notifications..."
-              className={`w-full p-3 rounded border ${
-                darkMode
-                  ? "bg-gray-700 text-gray-200 border-gray-800"
-                  : "bg-white border-gray-300"
-              }`}
+              className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div
-            className={`p-4 rounded-lg shadow ${
-              darkMode
-                ? "bg-gray-700 border border-gray-700"
-                : "bg-white border border-gray-200"
-            }`}
-          >
-            <h3
-              className={`text-2xl font-semibold mb-3 ${
-                darkMode ? "text-gray-200" : "text-gray-700"
-              }`}
-            >
+          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-[#17233b] border border-slate-200 dark:border-slate-700">
+            <h3 className="text-lg sm:text-xl font-bold mb-3 text-slate-900 dark:text-white">
               All Notifications
             </h3>
 
-            <ul className="space-y-2 max-h-60 overflow-y-auto">
+            <ul className="space-y-3 max-h-72 overflow-y-auto">
               {filteredNotifications.length > 0 ? (
                 filteredNotifications.map((n) => (
                   <li
                     key={n._id}
-                    className="border-b border-teal-100 pb-2 flex flex-col gap-1"
+                    className="border-b border-slate-200 dark:border-slate-700 pb-2.5 flex flex-col gap-1"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">ðŸ“¢</span>
-                      <span className="font-semibold">
+                      <span className="text-base">📢</span>
+                      <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
                         {n.title}{" "}
-                        {/* FIXED COMMUNITY NAME DISPLAY */}
                         {n.community?.name && (
-                          <span className="text-xs text-teal-600">
+                          <span className="text-xs text-[#0f766e] dark:text-teal-300">
                             ({n.community.name})
                           </span>
                         )}
                       </span>
                     </div>
-                    <span className="text-sm pl-7">{n.message}</span>
+                    <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pl-6">{n.message}</span>
                   </li>
                 ))
               ) : (
-                <p className="text-lg text-gray-500">
+                <p className="text-sm text-slate-500 dark:text-slate-400 italic">
                   No notifications found.
                 </p>
               )}

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -98,27 +98,15 @@ const Residents = () => {
 
   return (
     <HOAHeaderNavbar>
-      <div
-        className="relative min-h-screen overflow-y-auto"
-        style={{
-          backgroundImage: "url('/Society.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/60 pointer-events-none" />
-
-        <main className="relative z-10 p-4 min-h-screen w-full flex flex-col items-center">
-          <section className="w-full mx-auto bg-emerald-100/50 dark:bg-emerald-900/60 backdrop-blur-lg rounded-2xl shadow-xl p-8 my-8">
-
-            {/* ================= NOTIFICATION ================= */}
-            <h2 className="text-4xl font-extrabold text-emerald-900 dark:text-emerald-100 mb-8 text-center">
+      <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
+        <main className="max-w-7xl mx-auto">
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-6 tracking-tight">
               Notification Details
             </h2>
 
-            <form onSubmit={handleSubmit} className="mb-10 w-full">
-              <div className="flex flex-col md:flex-row gap-5 w-full">
+            <form onSubmit={handleSubmit} className="mb-8 w-full space-y-4">
+              <div className="flex flex-col md:flex-row gap-4 w-full">
                 <input
                   type="text"
                   name="title"
@@ -126,7 +114,7 @@ const Residents = () => {
                   value={form.title}
                   onChange={handleChange}
                   placeholder="Notification Title"
-                  className="flex-1 rounded-lg border py-3 px-4 text-lg bg-white dark:bg-emerald-950/50 dark:text-white outline-none focus:ring-2 focus:ring-teal-600"
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2.5 px-4 text-sm sm:text-base bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
                 <input
                   type="text"
@@ -135,55 +123,60 @@ const Residents = () => {
                   value={form.message}
                   onChange={handleChange}
                   placeholder="Notification Message"
-                  className="flex-1 rounded-lg border py-3 px-4 text-lg bg-white dark:bg-emerald-950/50 dark:text-white outline-none focus:ring-2 focus:ring-teal-600"
+                  className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 py-2.5 px-4 text-sm sm:text-base bg-white dark:bg-[#17233b] text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
               </div>
 
-              <div className="flex justify-center mt-8">
+              <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="text-xl py-3 px-8 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold transition"
+                  className="w-full sm:w-auto text-sm sm:text-base py-2.5 px-6 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl font-semibold transition shadow-sm"
                 >
                   {loading ? "Sending..." : "SEND NOTIFICATION"}
                 </button>
               </div>
             </form>
 
-            {error && <div className="text-center text-red-600 dark:text-red-400 text-lg mb-4">{error}</div>}
-            {success && <div className="text-center text-green-700 dark:text-green-400 text-lg mb-4">{success}</div>}
+            {error && (
+              <div className="mb-4 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-center text-sm font-semibold">
+                {error}
+              </div>
+            )}
+            {success && (
+              <div className="mb-4 px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-center text-sm font-semibold">
+                {success}
+              </div>
+            )}
 
-            {/* ================= HEADER ROW: LEFT (Details) & RIGHT (Search) ================= */}
-            <div className="flex flex-col md:flex-row justify-between items-center my-8 gap-4">
-              <h2 className="text-4xl font-extrabold text-emerald-900 dark:text-emerald-100">
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center my-6 gap-4">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                 Resident Details
               </h2>
-              
-              {/* Search Bar on Right Side */}
-              <div className="relative w-full md:w-80">
+
+              <div className="relative w-full sm:w-72">
                 <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search className="h-5 w-5 text-gray-500" />
+                  <Search className="h-4 w-4 text-slate-400" />
                 </span>
                 <input
                   type="text"
                   placeholder="Search by name..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 bg-white dark:bg-emerald-950/50 dark:text-white text-lg shadow-sm outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
                 />
               </div>
             </div>
 
-            {/* ================= RESIDENT TABLE ================= */}
-            <div className="w-full overflow-x-auto rounded-xl shadow-md border border-gray-200 dark:border-emerald-800">
-              <table className="min-w-full table-auto bg-white/80 dark:bg-transparent">
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[680px] w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-800 dark:bg-gray-950 text-white text-lg">
-                    <th className="p-4 text-left">Name</th>
-                    <th className="p-4 text-left">Email</th>
-                    <th className="p-4 text-left">Phone</th>
-                    <th className="p-4 text-left">House Number</th>
-                    <th className="p-4 text-center">
+                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                    <th className="p-3.5 text-left font-semibold">Name</th>
+                    <th className="p-3.5 text-left font-semibold">Email</th>
+                    <th className="p-3.5 text-left font-semibold">Phone</th>
+                    <th className="p-3.5 text-left font-semibold">House Number</th>
+                    <th className="p-3.5 text-center font-semibold">
                       <div className="flex items-center justify-center gap-2">
                         <input
                           type="checkbox"
@@ -192,40 +185,42 @@ const Residents = () => {
                             filteredResidents.length > 0 &&
                             selectedResidents.length === filteredResidents.length
                           }
-                          className="w-5 h-5 scale-125 cursor-pointer"
+                          className="w-4 h-4 accent-[#0d9488] cursor-pointer"
                         />
-                        <span className="font-semibold">Select All</span>
+                        <span>Select All</span>
                       </div>
                     </th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {filteredResidents.length > 0 ? (
                     filteredResidents.map((r, idx) => (
                       <tr
                         key={r._id}
-                        className={`transition ${
-                          idx % 2 === 0 ? "bg-white dark:bg-emerald-900/40" : "bg-emerald-50 dark:bg-emerald-900/60"
-                        } hover:bg-emerald-200/60 dark:hover:bg-emerald-800/80`}
+                        className={`transition-colors ${
+                          idx % 2 === 0
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
                       >
-                        <td className="px-4 py-3 text-black dark:text-white text-lg">{r.name}</td>
-                        <td className="px-4 py-3 text-black dark:text-white text-lg">{r.email}</td>
-                        <td className="px-4 py-3 text-black dark:text-white text-lg">{r.phoneNo}</td>
-                        <td className="px-4 py-3 text-black dark:text-white text-lg">{r.houseNumber}</td>
+                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{r.name}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.email}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.phoneNo}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.houseNumber}</td>
                         <td className="px-4 py-3 text-center">
                           <input
                             type="checkbox"
                             checked={selectedResidents.includes(r._id)}
                             onChange={() => handleCheckboxChange(r._id)}
-                            className="w-5 h-5 scale-125 cursor-pointer"
+                            className="w-4 h-4 accent-[#0f766e] cursor-pointer"
                           />
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="5" className="px-4 py-10 text-center text-gray-500 dark:text-emerald-200 text-xl italic font-semibold">
+                      <td colSpan="5" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400 italic">
                         No residents found matching "{searchTerm}"
                       </td>
                     </tr>
@@ -233,7 +228,6 @@ const Residents = () => {
                 </tbody>
               </table>
             </div>
-
           </section>
         </main>
       </div>
