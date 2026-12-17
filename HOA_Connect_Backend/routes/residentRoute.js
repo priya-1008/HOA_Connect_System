@@ -14,6 +14,7 @@ const { getProfile, updateProfile} = require('../controllers/resident/profileCon
 const { getDocuments, downloadDocument } = require('../controllers/resident/documentcontoller');
 const { getMeetingsByResident, rsvpMeeting, joinMeeting } = require('../controllers/resident/meetingController');
 const { getMyInvoices, initiatePayment, paymentSuccess, downloadReceipt, getPaymentHistory, cancelPayment } = require("../controllers/resident/paymentController");
+const { getFinancialLedger } = require("../controllers/resident/expenseController");
 const { getNotification, getUnreadCount, markAsRead, markAllAsRead } = require('../controllers/resident/notificationController');
 const {votePoll, getPolls } = require('../controllers/resident/pollController');
 
@@ -55,7 +56,8 @@ router.get("/getmeetingbyresident",protect, authorizeRoles("resident"), getMeeti
 router.put("/meetings/rsvp/:id",protect, authorizeRoles("resident"), rsvpMeeting);
 router.get("/meetings/join/:id",protect, authorizeRoles("resident"), joinMeeting);
 
-//--------------------Payment------------------
+//--------------------Payment & Financial Ledger------------------
+router.get("/financial-ledger", protect, authorizeRoles("resident"), getFinancialLedger);
 router.get("/invoices", protect, authorizeRoles("resident"), getMyInvoices);
 router.post("/payment/initiate",protect, authorizeRoles("resident"), initiatePayment);
 router.put("/payment/:id/success",protect, authorizeRoles("resident"), paymentSuccess);

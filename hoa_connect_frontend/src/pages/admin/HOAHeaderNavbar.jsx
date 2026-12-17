@@ -10,6 +10,7 @@ import {
   FolderIcon,
   ChatBubbleBottomCenterTextIcon,
   ChartBarIcon,
+  BanknotesIcon,
 } from "@heroicons/react/24/outline";
 import AppShell from "../../components/AppShell";
 
@@ -22,6 +23,7 @@ const NAV_LINKS = [
   { label: "Documents", icon: FolderIcon, path: "/documents" },
   { label: "Meetings", icon: ChatBubbleBottomCenterTextIcon, path: "/meetings" },
   { label: "Payments", icon: CurrencyDollarIcon, path: "/track-payments" },
+  { label: "Expenses", icon: BanknotesIcon, path: "/expenses" },
   { label: "Notifications", icon: BellIcon, path: "/notification" },
   { label: "Polls", icon: ChartBarIcon, path: "/polls" },
 ];
