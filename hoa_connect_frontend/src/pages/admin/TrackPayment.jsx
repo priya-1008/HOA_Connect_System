@@ -1,59 +1,85 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
+
+const INVOICE_BADGE = {
+  paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  unpaid: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  overdue: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300",
+};
 
 const Payments = () => {
   const navigate = useNavigate();
 
   const [payments, setPayments] = useState([]);
   const [filteredPayments, setFilteredPayments] = useState([]);
+  const [invoices, setInvoices] = useState([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
-  // Search States
   const [searchName, setSearchName] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // Helper function to format date for display
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const [billForm, setBillForm] = useState({
+    title: "Monthly Maintenance",
+    billType: "maintenance",
+    amount: "",
+    lateFee: "0",
+    billingMonth: currentMonth,
+    dueDate: "",
+  });
+
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    const options = { year: "numeric", month: "short", day: "numeric" };
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
-  // Fetch payments
+  const fetchAll = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    setLoading(true);
+    try {
+      const [payRes, invRes] = await Promise.all([
+        axios.get(`${API_BASE_URL}/hoaadmin/getpayments`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_BASE_URL}/hoaadmin/invoices`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
+      const pList = payRes.data || [];
+      setPayments(pList);
+      setFilteredPayments(pList);
+      setInvoices(invRes.data?.invoices || []);
+    } catch {
+      setError("Could not load payments or invoices.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return navigate("/login");
+    fetchAll();
+  }, [navigate, fetchAll]);
 
-    setLoading(true);
-    axios
-      .get(`${API_BASE_URL}/hoaadmin/getpayments`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => {
-        setPayments(res.data || []);
-        setFilteredPayments(res.data || []);
-      })
-      .catch(() => setError("Could not load payments."))
-      .finally(() => setLoading(false));
-  }, [navigate]);
-
-  // Combined Search Filter Logic (Name + Date Range)
   useEffect(() => {
     let filtered = payments;
 
-    // 1. Filter by Resident Name
     if (searchName) {
       filtered = filtered.filter((p) =>
         p.user?.name?.toLowerCase().includes(searchName.toLowerCase())
       );
     }
 
-    // 2. Filter by Date Range
     if (fromDate || toDate) {
       filtered = filtered.filter((p) => {
         const pDate = new Date(p.transactionDate).setHours(0, 0, 0, 0);
@@ -70,25 +96,222 @@ const Payments = () => {
     setFilteredPayments(filtered);
   }, [searchName, fromDate, toDate, payments]);
 
+  const handleGenerateInvoices = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem("token");
+    setError("");
+    setSuccess("");
+    setGenerating(true);
+
+    try {
+      const res = await axios.post(
+        `${API_BASE_URL}/hoaadmin/invoices/generate`,
+        billForm,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setSuccess(res.data?.message || "Invoices generated!");
+      setBillForm((prev) => ({ ...prev, amount: "", dueDate: "" }));
+      await fetchAll();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to generate invoices.");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   return (
     <HOAHeaderNavbar>
       <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
-        <main className="max-w-7xl mx-auto">
+        <main className="max-w-7xl mx-auto space-y-6">
+          {/* Generate Monthly Bills Card */}
           <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 dark:text-white tracking-tight">
-              Payments
+            <h2 className="text-xl sm:text-2xl font-bold mb-1 text-slate-900 dark:text-white tracking-tight">
+              Generate Community Bills / Invoices
             </h2>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
+              Issue monthly maintenance or event bills to all approved residents at once.
+            </p>
 
-            {error && (
-              <div className="mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
-                {error}
+            {(error || success) && (
+              <div
+                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
+                  error
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
+                }`}
+              >
+                {error || success}
               </div>
             )}
 
-            {/* ðŸ” SEARCH SECTION */}
+            <form
+              onSubmit={handleGenerateInvoices}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Bill Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={billForm.title}
+                  onChange={(e) => setBillForm({ ...billForm, title: e.target.value })}
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Bill Type
+                </label>
+                <select
+                  value={billForm.billType}
+                  onChange={(e) => setBillForm({ ...billForm, billType: e.target.value })}
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                >
+                  <option value="maintenance">Maintenance</option>
+                  <option value="event">Event</option>
+                  <option value="amenity">Amenity</option>
+                  <option value="penalty">Penalty</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  placeholder="e.g., 2500"
+                  value={billForm.amount}
+                  onChange={(e) => setBillForm({ ...billForm, amount: e.target.value })}
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Late Fee (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={billForm.lateFee}
+                  onChange={(e) => setBillForm({ ...billForm, lateFee: e.target.value })}
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Billing Month
+                </label>
+                <input
+                  type="month"
+                  required
+                  value={billForm.billingMonth}
+                  onChange={(e) => setBillForm({ ...billForm, billingMonth: e.target.value })}
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Due Date
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={billForm.dueDate}
+                  onChange={(e) => setBillForm({ ...billForm, dueDate: e.target.value })}
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={generating}
+                  className="w-full sm:w-auto px-6 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-sm font-semibold shadow-sm transition disabled:opacity-60"
+                >
+                  {generating ? "Generating..." : "Generate Invoices"}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {/* Community Invoices Table */}
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h3 className="text-xl sm:text-2xl font-bold mb-5 text-slate-900 dark:text-white">
+              Community Invoices ({invoices.length})
+            </h3>
+            <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="min-w-[740px] w-full text-sm">
+                <thead>
+                  <tr className="bg-[#134e4a] text-white">
+                    <th className="p-3.5 text-left font-semibold">Resident</th>
+                    <th className="p-3.5 text-left font-semibold">Title</th>
+                    <th className="p-3.5 text-left font-semibold">Month</th>
+                    <th className="p-3.5 text-left font-semibold">Amount</th>
+                    <th className="p-3.5 text-left font-semibold">Due Date</th>
+                    <th className="p-3.5 text-center font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {invoices.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="text-center py-8 text-slate-500 dark:text-slate-400 italic">
+                        No invoices generated yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    invoices.map((inv, idx) => (
+                      <tr
+                        key={inv._id}
+                        className={`transition-colors ${
+                          idx % 2 === 0
+                            ? "bg-white dark:bg-[#111a2e]"
+                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                        }`}
+                      >
+                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">
+                          {inv.user?.name || "—"}
+                          {inv.user?.houseNumber ? ` (${inv.user.houseNumber})` : ""}
+                        </td>
+                        <td className="px-4 py-3 text-slate-700 dark:text-slate-200">{inv.title}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{inv.billingMonth}</td>
+                        <td className="px-4 py-3 font-bold text-[#0f766e] dark:text-teal-300">₹{inv.amount}</td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {formatDate(inv.dueDate)}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span
+                            className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                              INVOICE_BADGE[inv.status] || INVOICE_BADGE.unpaid
+                            }`}
+                          >
+                            {inv.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Completed Payments Card */}
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <h2 className="text-xl sm:text-2xl font-bold mb-6 text-slate-900 dark:text-white tracking-tight">
+              Completed Payments
+            </h2>
+
             <div className="w-full mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-              {/* Resident Name */}
               <div className="flex flex-col">
                 <label className="text-slate-700 dark:text-slate-300 text-xs font-semibold mb-1.5">Resident Name</label>
                 <input
@@ -100,7 +323,6 @@ const Payments = () => {
                 />
               </div>
 
-              {/* From Date */}
               <div className="flex flex-col">
                 <label className="text-slate-700 dark:text-slate-300 text-xs font-semibold mb-1.5">From Date</label>
                 <input
@@ -111,7 +333,6 @@ const Payments = () => {
                 />
               </div>
 
-              {/* To Date */}
               <div className="flex flex-col">
                 <label className="text-slate-700 dark:text-slate-300 text-xs font-semibold mb-1.5">To Date</label>
                 <input
@@ -122,7 +343,6 @@ const Payments = () => {
                 />
               </div>
 
-              {/* Reset Button */}
               <button
                 onClick={() => { setSearchName(""); setFromDate(""); setToDate(""); }}
                 className="w-full lg:w-auto px-5 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-sm font-semibold shadow-sm transition-all"
@@ -131,11 +351,10 @@ const Payments = () => {
               </button>
             </div>
 
-            {/* PAYMENTS TABLE */}
             <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="min-w-[640px] w-full text-sm">
                 <thead>
-                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                  <tr className="bg-[#134e4a] text-white">
                     <th className="p-3.5 text-left font-semibold">Resident</th>
                     <th className="p-3.5 text-left font-semibold">Email</th>
                     <th className="p-3.5 text-left font-semibold">Bill Type</th>

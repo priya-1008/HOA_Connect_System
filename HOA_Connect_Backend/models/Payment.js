@@ -31,6 +31,9 @@ const PaymentSchema = new mongoose.Schema(
       required: true,
     },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    invoice: { type: mongoose.Schema.Types.ObjectId, ref: "Invoice" },
+    gatewayOrderId: { type: String },
+    gatewayPaymentId: { type: String },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

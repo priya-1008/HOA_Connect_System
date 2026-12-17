@@ -119,6 +119,18 @@ exports.login = async (req, res) => {
     if (!isMatch)
       return res.status(400).json({ message: "Invalid credentials" });
 
+    if (user.role === ROLES.RESIDENT && user.approvalStatus === "pending") {
+      return res.status(403).json({
+        message: "Your registration is pending HOA Admin approval.",
+      });
+    }
+
+    if (user.role === ROLES.RESIDENT && user.approvalStatus === "rejected") {
+      return res.status(403).json({
+        message: "Your registration request was declined by the HOA Admin.",
+      });
+    }
+
     const token = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET_KEY,

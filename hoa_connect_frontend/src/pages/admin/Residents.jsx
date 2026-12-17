@@ -2,8 +2,14 @@ import React, { useEffect, useState, useMemo } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { Search } from "lucide-react"; 
+import { Search } from "lucide-react";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
+
+const APPROVAL_BADGE = {
+  approved: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  pending: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  rejected: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300",
+};
 
 const Residents = () => {
   const navigate = useNavigate();
@@ -12,20 +18,18 @@ const Residents = () => {
   const [selectedResidents, setSelectedResidents] = useState([]);
   const [form, setForm] = useState({ title: "", message: "" });
   const [loading, setLoading] = useState(false);
+  const [updatingId, setUpdatingId] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  
-  // ðŸ” Search State
   const [searchTerm, setSearchTerm] = useState("");
 
-  /* ================= FETCH RESIDENTS ================= */
   const fetchResidents = () => {
     const token = localStorage.getItem("token");
     axios
       .get(`${API_BASE_URL}/hoaadmin/getresidents`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      .then((res) => setResidents(res.data))
+      .then((res) => setResidents(Array.isArray(res.data) ? res.data : []))
       .catch(() => setError("Could not load residents."));
   };
 
@@ -35,14 +39,41 @@ const Residents = () => {
     fetchResidents();
   }, [navigate]);
 
-  /* ================= ðŸ” SEARCH FILTER LOGIC ================= */
+  const pendingResidents = useMemo(
+    () => residents.filter((r) => r.approvalStatus === "pending"),
+    [residents]
+  );
+
   const filteredResidents = useMemo(() => {
     return residents.filter((r) =>
       r.name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [searchTerm, residents]);
 
-  /* ================= CHECKBOX LOGIC ================= */
+  const handleApproval = async (residentId, approvalStatus) => {
+    const token = localStorage.getItem("token");
+    try {
+      setUpdatingId(residentId);
+      setError("");
+      setSuccess("");
+      const res = await axios.put(
+        `${API_BASE_URL}/hoaadmin/residents/${residentId}/approval`,
+        { approvalStatus },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setResidents((prev) =>
+        prev.map((r) =>
+          r._id === residentId ? { ...r, approvalStatus } : r
+        )
+      );
+      setSuccess(res.data?.message || `Resident ${approvalStatus}`);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to update resident status.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const handleCheckboxChange = (id) => {
     setSelectedResidents((prev) =>
       prev.includes(id)
@@ -59,7 +90,6 @@ const Residents = () => {
     }
   };
 
-  /* ================= FORM ================= */
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
@@ -99,7 +129,58 @@ const Residents = () => {
   return (
     <HOAHeaderNavbar>
       <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
-        <main className="max-w-7xl mx-auto">
+        <main className="max-w-7xl mx-auto space-y-6">
+          {/* Pending Approvals Card (only shown when pending registrations exist) */}
+          {pendingResidents.length > 0 && (
+            <section className="w-full bg-white dark:bg-[#111a2e] border border-amber-300 dark:border-amber-800/70 rounded-2xl shadow-sm p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  Pending Resident Approvals
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                  {pendingResidents.length} Waiting
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {pendingResidents.map((r) => (
+                  <div
+                    key={r._id}
+                    className="p-4 rounded-xl bg-slate-50 dark:bg-[#17233b] border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="text-sm">
+                      <div className="font-bold text-slate-900 dark:text-white">
+                        {r.name}{" "}
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 capitalize">
+                          ({r.residentType || "owner"})
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300">
+                        House {r.houseNumber || "—"} • {r.email} • {r.phoneNo}
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button
+                        disabled={updatingId === r._id}
+                        onClick={() => handleApproval(r._id, "approved")}
+                        className="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold transition disabled:opacity-50"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        disabled={updatingId === r._id}
+                        onClick={() => handleApproval(r._id, "rejected")}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-6 tracking-tight">
               Notification Details
@@ -169,13 +250,15 @@ const Residents = () => {
             </div>
 
             <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="min-w-[680px] w-full text-sm">
+              <table className="min-w-[800px] w-full text-sm">
                 <thead>
-                  <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
+                  <tr className="bg-[#134e4a] text-white">
                     <th className="p-3.5 text-left font-semibold">Name</th>
                     <th className="p-3.5 text-left font-semibold">Email</th>
                     <th className="p-3.5 text-left font-semibold">Phone</th>
                     <th className="p-3.5 text-left font-semibold">House Number</th>
+                    <th className="p-3.5 text-left font-semibold">Type</th>
+                    <th className="p-3.5 text-left font-semibold">Status</th>
                     <th className="p-3.5 text-center font-semibold">
                       <div className="flex items-center justify-center gap-2">
                         <input
@@ -195,32 +278,47 @@ const Residents = () => {
 
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {filteredResidents.length > 0 ? (
-                    filteredResidents.map((r, idx) => (
-                      <tr
-                        key={r._id}
-                        className={`transition-colors ${
-                          idx % 2 === 0
-                            ? "bg-white dark:bg-[#111a2e]"
-                            : "bg-slate-50/70 dark:bg-[#17233b]/60"
-                        } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
-                      >
-                        <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{r.name}</td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.email}</td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.phoneNo}</td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.houseNumber}</td>
-                        <td className="px-4 py-3 text-center">
-                          <input
-                            type="checkbox"
-                            checked={selectedResidents.includes(r._id)}
-                            onChange={() => handleCheckboxChange(r._id)}
-                            className="w-4 h-4 accent-[#0f766e] cursor-pointer"
-                          />
-                        </td>
-                      </tr>
-                    ))
+                    filteredResidents.map((r, idx) => {
+                      const status = r.approvalStatus || "approved";
+                      return (
+                        <tr
+                          key={r._id}
+                          className={`transition-colors ${
+                            idx % 2 === 0
+                              ? "bg-white dark:bg-[#111a2e]"
+                              : "bg-slate-50/70 dark:bg-[#17233b]/60"
+                          } hover:bg-teal-50/60 dark:hover:bg-slate-800/70`}
+                        >
+                          <td className="px-4 py-3 text-slate-900 dark:text-slate-100 font-semibold">{r.name}</td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.email}</td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.phoneNo}</td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{r.houseNumber}</td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300 capitalize">
+                            {r.residentType || "owner"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                                APPROVAL_BADGE[status] || APPROVAL_BADGE.approved
+                              }`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            <input
+                              type="checkbox"
+                              checked={selectedResidents.includes(r._id)}
+                              onChange={() => handleCheckboxChange(r._id)}
+                              className="w-4 h-4 accent-[#0f766e] cursor-pointer"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
-                      <td colSpan="5" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400 italic">
+                      <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400 italic">
                         No residents found matching "{searchTerm}"
                       </td>
                     </tr>

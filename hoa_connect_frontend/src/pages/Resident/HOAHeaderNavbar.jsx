@@ -30,6 +30,8 @@ const HOAHeaderNavbar = ({ children }) => (
     roleTitle="Resident Portal"
     welcomeLabel="Welcome! RESIDENT"
     showProfileButton
+    unreadEndpoint="/resident/notifications/unread-count"
+    notificationsPath="/view-notification"
   >
     {children}
   </AppShell>

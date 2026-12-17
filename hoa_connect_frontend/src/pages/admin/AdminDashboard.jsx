@@ -43,14 +43,7 @@ const Dashboard = () => {
       })
       .then((res) => {
         setData(res.data.data);
-        // Assuming your backend provides monthly breakdown: res.data.data.monthlyHistory
-        // Placeholder data if backend isn't ready:
-        setMonthlyPayments(res.data.data.monthlyHistory || [
-          { month: "Jan", amount: 4000 },
-          { month: "Feb", amount: 3000 },
-          { month: "Mar", amount: 5000 },
-          { month: "Apr", amount: res.data.data.totalPayments } 
-        ]);
+        setMonthlyPayments(res.data.data.monthlyHistory || []);
       })
       .catch(() => console.log("Error fetching analytics"));
   }, [navigate]);

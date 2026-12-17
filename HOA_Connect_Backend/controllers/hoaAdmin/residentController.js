@@ -6,15 +6,14 @@ const AmenityBooking = require('../../models/AmenityBooking');
 const MeetingAttendee = require('../../models/MeetingAttendee');
 const Vote = require('../../models/Vote');
 const bcrypt = require('bcryptjs');
+const sendEmail = require('../../utils/sendEmail');
 
 exports.createResident = async (req, res) => {
   try {
-    const { name, email, password, phoneNo, houseNumber } = req.body;
+    const { name, email, password, phoneNo, houseNumber, residentType } = req.body;
 
-    // console.log("🟢 Controller received user:", req.user);
     const communityId = req.user.community || req.user.communityId;
     if (!communityId) {
-      // console.log("🚨 Admin missing community:", req.user);
       return res.status(400).json({ message: 'HOA Admin is not assigned to any community.' });
     }
 
@@ -30,7 +29,9 @@ exports.createResident = async (req, res) => {
       houseNumber,
       role: 'resident',
       community: communityId,
-      isResident: true
+      isResident: true,
+      approvalStatus: 'approved',
+      residentType: ['owner', 'tenant'].includes(residentType) ? residentType : 'owner',
     });
 
     await resident.save();
@@ -44,8 +45,54 @@ exports.getResidents = async (req, res) => {
   try {
     const communityId = req.user.community;
 
-    const residents = await User.find({ community: communityId, role: 'resident' }).select('-password');
+    const residents = await User.find({ community: communityId, role: 'resident' })
+      .select('-password')
+      .sort({ createdAt: -1 });
     res.status(200).json(residents);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+exports.updateResidentApproval = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { approvalStatus } = req.body;
+
+    if (!['approved', 'rejected'].includes(approvalStatus)) {
+      return res.status(400).json({ message: 'approvalStatus must be approved or rejected' });
+    }
+
+    const resident = await User.findOneAndUpdate(
+      { _id: id, community: req.user.community, role: 'resident' },
+      { approvalStatus, updatedAt: Date.now() },
+      { new: true }
+    ).select('-password');
+
+    if (!resident) {
+      return res.status(404).json({ message: 'Resident not found' });
+    }
+
+    if (resident.email) {
+      const subject =
+        approvalStatus === 'approved'
+          ? 'HOA Connect - Account Approved'
+          : 'HOA Connect - Registration Declined';
+      const html =
+        approvalStatus === 'approved'
+          ? `<p>Hello ${resident.name},</p><p>Your resident registration for House ${resident.houseNumber || ''} has been <strong>approved</strong> by the HOA Admin. You can now log in to HOA Connect.</p>`
+          : `<p>Hello ${resident.name},</p><p>Your resident registration request was declined by the HOA Admin. Please contact your community office if you believe this is an error.</p>`;
+
+      sendEmail(resident.email, subject, html).catch((e) =>
+        console.error('Approval email failed:', e.message)
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Resident ${approvalStatus} successfully`,
+      resident,
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }

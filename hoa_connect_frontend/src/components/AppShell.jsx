@@ -9,7 +9,9 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   UserCircleIcon,
+  BellIcon,
 } from "@heroicons/react/24/outline";
+import api from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
 
 const AppShell = ({
@@ -18,6 +20,8 @@ const AppShell = ({
   roleTitle = "Portal",
   welcomeLabel = "",
   showProfileButton = false,
+  unreadEndpoint = "",
+  notificationsPath = "",
   darkMode: controlledDarkMode,
   setDarkMode: setControlledDarkMode,
 }) => {
@@ -35,6 +39,31 @@ const AppShell = ({
     () => localStorage.getItem("sidebarCollapsed") === "true"
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!unreadEndpoint) return;
+    let active = true;
+    const fetchUnread = async () => {
+      try {
+        const res = await api.get(unreadEndpoint);
+        if (active && typeof res.data?.unreadCount === "number") {
+          setUnreadCount(res.data.unreadCount);
+        }
+      } catch {
+        // Ignore transient polling failures
+      }
+    };
+    fetchUnread();
+    const timer = setInterval(fetchUnread, 30000);
+    const onUpdated = () => fetchUnread();
+    window.addEventListener("notificationsUpdated", onUpdated);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("notificationsUpdated", onUpdated);
+    };
+  }, [unreadEndpoint]);
 
   useEffect(() => {
     localStorage.setItem("sidebarCollapsed", String(desktopCollapsed));
@@ -63,15 +92,19 @@ const AppShell = ({
   };
 
   const renderNavItems = (isCollapsed = false) =>
-    navLinks.map(({ label, icon: Icon, path }) => {
+    navLinks.map((link) => {
+      const { label, path } = link;
+      const NavIcon = link.icon;
       const isActive = location.pathname === path;
+      const showBadge =
+        unreadCount > 0 && notificationsPath && path === notificationsPath;
       return (
         <button
           key={path}
           type="button"
           onClick={() => navigate(path)}
           title={isCollapsed ? label : undefined}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
+          className={`relative w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
             isCollapsed ? "justify-center px-0" : ""
           } ${
             isActive
@@ -79,8 +112,18 @@ const AppShell = ({
               : "text-teal-100/90 hover:bg-white/10 hover:text-white"
           }`}
         >
-          <Icon className="w-5 h-5 shrink-0" />
-          {!isCollapsed && <span className="truncate">{label}</span>}
+          <NavIcon className="w-5 h-5 shrink-0" />
+          {!isCollapsed && (
+            <span className="flex-1 text-left truncate">{label}</span>
+          )}
+          {showBadge && !isCollapsed && (
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-900">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
+          {showBadge && isCollapsed && (
+            <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-amber-400" />
+          )}
         </button>
       );
     });
@@ -235,6 +278,23 @@ const AppShell = ({
               <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
                 {welcomeLabel}
               </span>
+            )}
+
+            {notificationsPath && (
+              <button
+                type="button"
+                onClick={() => navigate(notificationsPath)}
+                className="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+                aria-label="Notifications"
+                title="Notifications"
+              >
+                <BellIcon className="w-5 h-5 text-[#0f766e] dark:text-teal-300" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </button>
             )}
 
             <button
