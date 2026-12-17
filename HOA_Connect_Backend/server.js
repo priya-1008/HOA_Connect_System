@@ -57,6 +57,7 @@ app.get('/health', (req, res) => {
 });
 
 app.use("/uploads/receipts", express.static("uploads/receipts"));
+app.use("/uploads/complaints", express.static("uploads/complaints"));
 
 // Routes
 app.use('/auth', authRateLimiter, authRoutes);

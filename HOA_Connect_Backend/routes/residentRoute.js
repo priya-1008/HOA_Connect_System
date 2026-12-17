@@ -2,11 +2,12 @@ const express = require('express');
 const router = express.Router();
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
+const complaintUpload = require("../middleware/complaintUploadMiddleware");
 
 const { getResidentDashboardCounts } = require('../controllers/resident/dashboardController');
 const { registerResidentSelf } = require('../controllers/resident/registrationController');
 const { getAnnouncement } = require('../controllers/resident/announcementController');
-const { submitComplaint, getMyComplaint, updateComplaint } = require('../controllers/resident/complaintController');
+const { submitComplaint, getMyComplaint, updateComplaint, addResidentComment, submitFeedback } = require('../controllers/resident/complaintController');
 // const { makePayment, getPaymentHistory} = require('../controllers/resident/paymentController');
 const { bookAminity, cancelBooking, getMyBooking, getAmenitiesByResident } = require('../controllers/resident/amenityController');
 const { getProfile, updateProfile} = require('../controllers/resident/profileController');
@@ -26,9 +27,11 @@ router.get('/dashboard/counts', protect, authorizeRoles("resident"), getResident
 router.get("/getannouncements", protect, authorizeRoles("resident"), getAnnouncement);
 
 //--------------Complaints--------------------
-router.post("/submitcomplaint",protect, authorizeRoles("resident"), submitComplaint);
+router.post("/submitcomplaint", protect, authorizeRoles("resident"), complaintUpload.array("images", 4), submitComplaint);
 router.get("/getmycomplaint", protect, authorizeRoles("resident"), getMyComplaint);
-router.put("/updatecompalint/:id",protect, authorizeRoles("resident"), updateComplaint);
+router.put("/updatecompalint/:id", protect, authorizeRoles("resident"), updateComplaint);
+router.post("/complaints/:id/comments", protect, authorizeRoles("resident"), complaintUpload.array("images", 4), addResidentComment);
+router.put("/complaints/:id/feedback", protect, authorizeRoles("resident"), submitFeedback);
 
 // //------------------Payment--------------
 // router.post("/makepayment", makePayment);

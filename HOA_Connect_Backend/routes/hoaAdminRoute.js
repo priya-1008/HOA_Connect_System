@@ -2,13 +2,14 @@ const express = require('express');
 const router = express.Router();
 const { protect, authorizeRoles } = require('../middleware/authMiddleware');
 const upload = require('../middleware/uploadMiddleware');
+const complaintUpload = require('../middleware/complaintUploadMiddleware');
 
 // Controllers
 const { getHoaAdminDashboard } = require('../controllers/hoaAdmin/dashboardController');
 const { createAnnouncement, getAnnouncements } = require('../controllers/hoaAdmin/announcementController');
 const { createResident, deleteResident, getResidents, updateResident, updateResidentApproval } = require('../controllers/hoaAdmin/residentController');
 const {getAmenities, updateAmenity, getAmenityById, getAmenityBookings, updateBookingStatus} = require('../controllers/hoaAdmin/amenityController');
-const { getComplaints, updateComplaintStatus} = require('../controllers/hoaAdmin/complaintController');
+const { getComplaints, updateComplaintStatus, addAdminComment } = require('../controllers/hoaAdmin/complaintController');
 const { getPayments, updatePaymentStatus, getPaymentsByDate, generateMonthlyInvoices, getCommunityInvoices } = require('../controllers/hoaAdmin/paymentController');
 const { createPoll, getPolls} = require('../controllers/hoaAdmin/pollController');
 const { uploadDocument, deleteDocument, getDocuments } = require('../controllers/hoaAdmin/documentController');
@@ -40,7 +41,8 @@ router.put('/amenity-bookings/:id', protect, authorizeRoles("admin"), updateBook
 
 // Complaints
 router.get('/getcomplaints', protect, authorizeRoles("admin"), getComplaints);
-router.put('/updatecomplaint/:id', protect, authorizeRoles("admin"), updateComplaintStatus);
+router.put('/updatecomplaint/:id', protect, authorizeRoles("admin"), complaintUpload.array("images", 4), updateComplaintStatus);
+router.post('/complaints/:id/comments', protect, authorizeRoles("admin"), complaintUpload.array("images", 4), addAdminComment);
 
 // Payments & Invoices
 router.get('/getpayments', protect, authorizeRoles("admin"), getPayments);
