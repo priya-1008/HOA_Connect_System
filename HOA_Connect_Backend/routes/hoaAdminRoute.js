@@ -6,10 +6,10 @@ const upload = require('../middleware/uploadMiddleware');
 // Controllers
 const { getHoaAdminDashboard } = require('../controllers/hoaAdmin/dashboardController');
 const { createAnnouncement, getAnnouncements } = require('../controllers/hoaAdmin/announcementController');
-const { createResident, deleteResident, getResidents, updateResident} = require('../controllers/hoaAdmin/residentController');
-const {getAmenities, updateAmenity, getAmenityById} = require('../controllers/hoaAdmin/amenityController');
+const { createResident, deleteResident, getResidents, updateResident, updateResidentApproval } = require('../controllers/hoaAdmin/residentController');
+const {getAmenities, updateAmenity, getAmenityById, getAmenityBookings, updateBookingStatus} = require('../controllers/hoaAdmin/amenityController');
 const { getComplaints, updateComplaintStatus} = require('../controllers/hoaAdmin/complaintController');
-const { getPayments, updatePaymentStatus, getPaymentsByDate} = require('../controllers/hoaAdmin/paymentController');
+const { getPayments, updatePaymentStatus, getPaymentsByDate, generateMonthlyInvoices, getCommunityInvoices } = require('../controllers/hoaAdmin/paymentController');
 const { createPoll, getPolls} = require('../controllers/hoaAdmin/pollController');
 const { uploadDocument, deleteDocument, getDocuments } = require('../controllers/hoaAdmin/documentController');
 const {getNotification, sendNotification, createNotification} = require('../controllers/hoaAdmin/notificationController');
@@ -28,21 +28,26 @@ router.get('/getannouncements', protect, authorizeRoles("admin"), getAnnouncemen
 router.post('/addresident', protect, authorizeRoles("admin"), createResident);
 router.get('/getresidents', protect, authorizeRoles("admin"), getResidents);
 router.put('/updateresident/:id', protect, authorizeRoles("admin"), updateResident);
+router.put('/residents/:id/approval', protect, authorizeRoles("admin"), updateResidentApproval);
 router.delete('/deleteresident/:id', protect, authorizeRoles("admin"), deleteResident);
 
 // Amenities
 router.get('/getamenities', protect, authorizeRoles("admin"), getAmenities);
 router.put('/updateamenity/:id', protect, authorizeRoles("admin"), updateAmenity);
 router.get('/getamenitybyid/:id', protect, authorizeRoles("admin"), getAmenityById);
+router.get('/amenity-bookings', protect, authorizeRoles("admin"), getAmenityBookings);
+router.put('/amenity-bookings/:id', protect, authorizeRoles("admin"), updateBookingStatus);
 
 // Complaints
 router.get('/getcomplaints', protect, authorizeRoles("admin"), getComplaints);
 router.put('/updatecomplaint/:id', protect, authorizeRoles("admin"), updateComplaintStatus);
 
-// Payments
+// Payments & Invoices
 router.get('/getpayments', protect, authorizeRoles("admin"), getPayments);
 router.put('/updatepaymentstatus/:id', protect, authorizeRoles("admin"), updatePaymentStatus);
-router.get('/search',protect,authorizeRoles("admin") ,getPaymentsByDate)
+router.get('/search',protect,authorizeRoles("admin") ,getPaymentsByDate);
+router.post('/invoices/generate', protect, authorizeRoles("admin"), generateMonthlyInvoices);
+router.get('/invoices', protect, authorizeRoles("admin"), getCommunityInvoices);
 
 // Polls
 router.post('/addpoll', protect, authorizeRoles("admin"), createPoll);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -24,6 +24,7 @@ const ResidentPayment = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [payments, setPayments] = useState([]);
+  const [invoices, setInvoices] = useState([]);
 
   const formatDateTime = (date) => {
     if (!date) return "N/A";
@@ -39,6 +40,26 @@ const ResidentPayment = () => {
     });
   };
 
+  const fetchPayments = useCallback(() => {
+    if (!token) return;
+    axios
+      .get(`${API_BASE_URL}/resident/getpaymenthistory`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => setPayments(res.data.payments || []))
+      .catch(() => console.log("Error loading payments"));
+  }, [token]);
+
+  const fetchInvoices = useCallback(() => {
+    if (!token) return;
+    axios
+      .get(`${API_BASE_URL}/resident/invoices`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => setInvoices(res.data.invoices || []))
+      .catch(() => console.log("Error loading invoices"));
+  }, [token]);
+
   useEffect(() => {
     if (!token) return navigate("/login");
 
@@ -50,19 +71,11 @@ const ResidentPayment = () => {
         setUser(res.data.profile);
         setCommunity(res.data.profile.community);
         fetchPayments();
+        fetchInvoices();
       })
       .catch(() => setError("Failed to load profile"))
       .finally(() => setLoading(false));
-  }, []);
-
-  const fetchPayments = () => {
-    axios
-      .get(`${API_BASE_URL}/resident/getpaymenthistory`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => setPayments(res.data.payments))
-      .catch(() => console.log("Error loading payments"));
-  };
+  }, [navigate, token, fetchPayments, fetchInvoices]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -70,24 +83,34 @@ const ResidentPayment = () => {
     setSuccess("");
   };
 
-  const initiatePayment = async () => {
-    if (!form.amount || !form.billType) {
+  const initiatePayment = async (invoice = null) => {
+    if (!invoice && (!form.amount || !form.billType)) {
       setError("Please fill all fields");
       return;
     }
 
     try {
+      setError("");
+      setSuccess("");
+      const payload = invoice
+        ? { invoiceId: invoice._id, method: form.method || "UPI" }
+        : {
+            ...form,
+            userId: user?._id,
+            communityId: user?.community?._id || community,
+          };
+
       const res = await axios.post(
         `${API_BASE_URL}/resident/payment/initiate`,
-        {
-          ...form,
-          userId: user._id,
-          communityId: user?.community?._id || community,
-        },
+        payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      setTransaction(res.data);
+      setTransaction({
+        ...res.data,
+        displayAmount: res.data.amount || form.amount,
+        displayBillType: res.data.billType || form.billType,
+      });
       setShowGateway(true);
     } catch (err) {
       setError(
@@ -104,9 +127,11 @@ const ResidentPayment = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      setSuccess("Payment Successful!");
+      setSuccess("Payment Successful! Receipt generated and emailed.");
       setShowGateway(false);
+      setForm((prev) => ({ ...prev, amount: "", billType: "" }));
       fetchPayments();
+      fetchInvoices();
     } catch {
       setError("Payment failed");
     }
@@ -129,9 +154,11 @@ const ResidentPayment = () => {
       link.click();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert("Failed to download receipt");
+      setError("Failed to download receipt");
     }
   };
+
+  const pendingInvoices = invoices.filter((i) => i.status !== "paid");
 
   if (loading) return <h2 className="text-center mt-20 text-slate-600 dark:text-slate-300 font-semibold">Loading...</h2>;
 
@@ -139,6 +166,64 @@ const ResidentPayment = () => {
     <HOAHeaderNavbar>
       <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
         <main className="max-w-7xl mx-auto space-y-6">
+          {/* Pending Invoices / Monthly Dues */}
+          {pendingInvoices.length > 0 && (
+            <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 p-5 sm:p-8 rounded-2xl shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                  Pending Dues &amp; Invoices
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                  {pendingInvoices.length} Due
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {pendingInvoices.map((inv) => (
+                  <div
+                    key={inv._id}
+                    className="p-4 rounded-xl bg-slate-50 dark:bg-[#17233b] border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-bold text-slate-900 dark:text-white text-sm">
+                          {inv.title}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                            inv.isOverdue
+                              ? "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
+                              : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                          }`}
+                        >
+                          {inv.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Month: {inv.billingMonth} • Due: {new Date(inv.dueDate).toLocaleDateString()}
+                      </p>
+                      <div className="mt-2 text-lg font-extrabold text-[#0f766e] dark:text-teal-300">
+                        ₹{inv.totalPayable}
+                        {inv.isOverdue && inv.lateFee > 0 && (
+                          <span className="text-xs font-normal text-red-600 dark:text-red-400 ml-2">
+                            (includes ₹{inv.lateFee} late fee)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => initiatePayment(inv)}
+                      className="w-full py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-xs sm:text-sm font-semibold transition"
+                    >
+                      Pay Due (₹{inv.totalPayable})
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* PAYMENT FORM */}
           <div className="w-full max-w-2xl mx-auto bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 p-5 sm:p-8 rounded-2xl shadow-sm">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-center mb-6 text-slate-900 dark:text-white tracking-tight">
@@ -177,10 +262,12 @@ const ResidentPayment = () => {
                   className="w-full py-3 px-4 text-sm sm:text-base text-slate-900 dark:text-white rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] outline-none focus:ring-2 focus:ring-[#0f766e]"
                 >
                   <option value="UPI">UPI</option>
+                  <option value="Credit card">Credit Card</option>
+                  <option value="Debit Card">Debit Card</option>
                 </select>
 
                 <button
-                  onClick={initiatePayment}
+                  onClick={() => initiatePayment(null)}
                   className="w-full py-3 text-base bg-[#0f766e] hover:bg-[#134e4a] text-white font-semibold rounded-xl transition shadow-sm"
                 >
                   Proceed to Pay
@@ -198,10 +285,10 @@ const ResidentPayment = () => {
                 </h3>
 
                 <p>
-                  <strong>Amount:</strong> ₹{form.amount}
+                  <strong>Amount:</strong> ₹{transaction.displayAmount}
                 </p>
                 <p>
-                  <strong>Bill Type:</strong> {form.billType}
+                  <strong>Bill Type:</strong> {transaction.displayBillType}
                 </p>
                 <p>
                   <strong>Payment Method:</strong> {form.method}
@@ -240,7 +327,6 @@ const ResidentPayment = () => {
               </div>
             )}
 
-            {/* PAYMENT HISTORY TABLE */}
             <div className="w-full">
               <h2 className="text-xl sm:text-2xl font-bold mb-5 text-slate-900 dark:text-white">
                 Payments History
@@ -249,10 +335,8 @@ const ResidentPayment = () => {
               <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="min-w-[680px] w-full text-sm">
                   <thead>
-                    <tr className="bg-[#134e4a] dark:bg-[#0d1526] text-white">
-                      <th className="p-3.5 font-semibold text-left">
-                        Transaction ID
-                      </th>
+                    <tr className="bg-[#134e4a] text-white">
+                      <th className="p-3.5 font-semibold text-left">Transaction ID</th>
                       <th className="p-3.5 font-semibold text-left">Amount</th>
                       <th className="p-3.5 font-semibold text-left">Bill Type</th>
                       <th className="p-3.5 font-semibold text-left">Status</th>

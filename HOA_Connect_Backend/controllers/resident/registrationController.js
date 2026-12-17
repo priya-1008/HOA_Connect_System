@@ -6,9 +6,16 @@ const ROLES = require("../../config/roles");
 // --- Resident Self Registration (No Token) ---
 exports.registerResidentSelf = async (req, res) => {
   try {
-    const { name, email, password, phoneNo, houseNumber, communityId } = req.body;
+    const {
+      name,
+      email,
+      password,
+      phoneNo,
+      houseNumber,
+      communityId,
+      residentType = "owner",
+    } = req.body;
 
-    // Only Resident allowed
     const role = ROLES.RESIDENT;
 
     if (!communityId)
@@ -23,7 +30,7 @@ exports.registerResidentSelf = async (req, res) => {
       return res.status(400).json({ message: "Email already registered" });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    
+
     const user = await User.create({
       name,
       email,
@@ -31,12 +38,14 @@ exports.registerResidentSelf = async (req, res) => {
       role,
       phoneNo,
       houseNumber,
-      community: req.body.communityId,
-      isResident: true
+      community: communityId,
+      isResident: true,
+      approvalStatus: "pending",
+      residentType: ["owner", "tenant"].includes(residentType) ? residentType : "owner",
     });
 
     res.status(201).json({
-      message: "Resident registered successfully",
+      message: "Registration submitted! Please wait for HOA Admin approval before logging in.",
       user: {
         _id: user._id,
         name: user.name,
@@ -45,9 +54,9 @@ exports.registerResidentSelf = async (req, res) => {
         phoneNo: user.phoneNo,
         houseNumber: user.houseNumber,
         communityId: user.community,
+        approvalStatus: user.approvalStatus,
       },
     });
-
   } catch (error) {
     res.status(500).json({ message: "Error registering resident", error: error.message });
   }

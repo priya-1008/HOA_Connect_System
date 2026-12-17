@@ -37,12 +37,37 @@ exports.getHoaAdminDashboard = async (req, res) => {
     const community = await Community.findById(communityId).populate("amenities");
     const amenitiesCount = community?.amenities?.length || 0;
 
-    // Sum payments in this community
+    // Sum completed payments in this community
     const paymentsAgg = await Payment.aggregate([
-      { $match: { community: communityId } },
+      { $match: { community: communityId, status: "completed" } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
     const totalPayments = paymentsAgg[0]?.total || 0;
+
+    // Real monthly payments breakdown
+    const monthlyAgg = await Payment.aggregate([
+      { $match: { community: communityId, status: "completed" } },
+      {
+        $group: {
+          _id: {
+            year: { $year: "$transactionDate" },
+            month: { $month: "$transactionDate" },
+          },
+          amount: { $sum: "$amount" },
+        },
+      },
+      { $sort: { "_id.year": 1, "_id.month": 1 } },
+      { $limit: 12 },
+    ]);
+
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    const monthlyHistory = monthlyAgg.map((m) => ({
+      month: `${monthNames[m._id.month - 1]} ${String(m._id.year).slice(-2)}`,
+      amount: m.amount,
+    }));
 
     res.json({
       success: true,
@@ -54,6 +79,7 @@ exports.getHoaAdminDashboard = async (req, res) => {
         announcements,
         amenities: amenitiesCount,
         totalPayments,
+        monthlyHistory,
       },
     });
   } catch (err) {

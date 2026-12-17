@@ -13,6 +13,29 @@ const UserSchema = new mongoose.Schema({
   houseNumber: { type: String },
   community: { type: mongoose.Schema.Types.ObjectId, ref: 'Community'}, // Links to Community.communityId
   isResident: { type: Boolean, default: false },
+  approvalStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'approved'
+  },
+  residentType: {
+    type: String,
+    enum: ['owner', 'tenant'],
+    default: 'owner'
+  },
+  familyMembers: [
+    {
+      name: { type: String, trim: true },
+      relation: { type: String, trim: true },
+      age: { type: Number }
+    }
+  ],
+  vehicles: [
+    {
+      number: { type: String, trim: true },
+      type: { type: String, trim: true }
+    }
+  ],
   resetOtpHash: { type: String },
   resetOtpExpires: { type: Date },
   createdAt: { type: Date, default: Date.now },

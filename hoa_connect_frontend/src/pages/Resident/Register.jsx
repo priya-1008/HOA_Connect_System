@@ -13,12 +13,14 @@ const Register = () => {
     phoneNo: "",
     houseNumber: "",
     role: "resident",
+    residentType: "owner",
     communityId: "",
   });
 
   const [loading, setLoading] = useState(false);
   const [communities, setCommunities] = useState([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loadingCommunities, setLoadingCommunities] = useState(false);
 
   const fetchCommunities = async () => {
@@ -69,13 +71,14 @@ const Register = () => {
     setError("");
 
     try {
-    const payload = {
+      const payload = {
         name: form.name,
         email: form.email,
         password: form.password,
         phoneNo: form.phoneNo,
         houseNumber: form.houseNumber,
         communityId: form.communityId,
+        residentType: form.residentType,
         role: "resident",
       };
 
@@ -85,8 +88,11 @@ const Register = () => {
       );
 
       if (response.data) {
-        alert("Registration successful! Please login.");
-        navigate("/login");
+        setSuccess(
+          response.data.message ||
+            "Registration submitted! Please wait for HOA Admin approval."
+        );
+        setTimeout(() => navigate("/login"), 2000);
       }
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed. Try again.");
@@ -205,12 +211,15 @@ const Register = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input
-                type="text"
-                value="resident"
-                readOnly
-                className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm sm:text-base"
-              />
+              <select
+                name="residentType"
+                value={form.residentType}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white rounded-xl text-sm sm:text-base focus:ring-2 focus:ring-[#0f766e] outline-none"
+              >
+                <option value="owner">Owner</option>
+                <option value="tenant">Tenant</option>
+              </select>
               <select
                 name="communityId"
                 value={form.communityId}
@@ -227,6 +236,12 @@ const Register = () => {
                 ))}
               </select>
             </div>
+
+            {success && (
+              <p className="text-[#0f766e] dark:text-teal-300 text-sm font-medium bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 px-4 py-2.5 rounded-xl text-center">
+                {success}
+              </p>
+            )}
 
             {error && (
               <p className="text-red-700 dark:text-red-300 text-sm font-medium bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-4 py-2.5 rounded-xl text-center">

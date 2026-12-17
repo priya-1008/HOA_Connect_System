@@ -22,18 +22,47 @@ exports.updateProfile = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    // ✅ MATCH FRONTEND FIELD NAMES
-    const { name, email, phoneNo, houseNumber } = req.body;
+    const {
+      name,
+      email,
+      phoneNo,
+      houseNumber,
+      residentType,
+      familyMembers,
+      vehicles,
+    } = req.body;
+
+    const updates = {
+      name,
+      email,
+      phoneNo,
+      houseNumber,
+      updatedAt: Date.now(),
+    };
+    if (["owner", "tenant"].includes(residentType)) {
+      updates.residentType = residentType;
+    }
+    if (Array.isArray(familyMembers)) {
+      updates.familyMembers = familyMembers
+        .filter((m) => m && m.name)
+        .map((m) => ({
+          name: String(m.name).trim(),
+          relation: String(m.relation || "").trim(),
+          age: m.age ? Number(m.age) : undefined,
+        }));
+    }
+    if (Array.isArray(vehicles)) {
+      updates.vehicles = vehicles
+        .filter((v) => v && v.number)
+        .map((v) => ({
+          number: String(v.number).trim().toUpperCase(),
+          type: String(v.type || "Car").trim(),
+        }));
+    }
 
     const updatedProfile = await User.findByIdAndUpdate(
       userId,
-      {
-        name,
-        email,
-        phoneNo,
-        houseNumber,
-        updatedAt: Date.now(),
-      },
+      updates,
       {
         new: true,
         runValidators: true,
