@@ -13,6 +13,7 @@ const {getAmenities, updateAmenity, getAmenityById, getAmenityBookings, updateBo
 const { getComplaints, updateComplaintStatus, addAdminComment } = require('../controllers/hoaAdmin/complaintController');
 const { getPayments, updatePaymentStatus, getPaymentsByDate, generateMonthlyInvoices, getCommunityInvoices } = require('../controllers/hoaAdmin/paymentController');
 const { createExpense, getExpenses, deleteExpense } = require('../controllers/hoaAdmin/expenseController');
+const { exportFinancialStatement, exportInvoicesDues } = require('../controllers/hoaAdmin/exportController');
 const { createPoll, getPolls} = require('../controllers/hoaAdmin/pollController');
 const { uploadDocument, deleteDocument, getDocuments } = require('../controllers/hoaAdmin/documentController');
 const {getNotification, sendNotification, createNotification} = require('../controllers/hoaAdmin/notificationController');
@@ -57,6 +58,10 @@ router.get('/invoices', protect, authorizeRoles("admin"), getCommunityInvoices);
 router.post('/expenses', protect, authorizeRoles("admin"), expenseUpload.single('invoice'), createExpense);
 router.get('/expenses', protect, authorizeRoles("admin"), getExpenses);
 router.delete('/expenses/:id', protect, authorizeRoles("admin"), deleteExpense);
+
+// Financial & Dues Exports (PDF / Excel)
+router.get('/reports/financial', protect, authorizeRoles("admin"), exportFinancialStatement);
+router.get('/reports/invoices', protect, authorizeRoles("admin"), exportInvoicesDues);
 
 // Polls
 router.post('/addpoll', protect, authorizeRoles("admin"), createPoll);
