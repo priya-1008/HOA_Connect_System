@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect, authorizeRoles } = require('../middleware/authMiddleware');
 const upload = require('../middleware/uploadMiddleware');
 const complaintUpload = require('../middleware/complaintUploadMiddleware');
+const expenseUpload = require('../middleware/expenseUploadMiddleware');
 
 // Controllers
 const { getHoaAdminDashboard } = require('../controllers/hoaAdmin/dashboardController');
@@ -11,6 +12,7 @@ const { createResident, deleteResident, getResidents, updateResident, updateResi
 const {getAmenities, updateAmenity, getAmenityById, getAmenityBookings, updateBookingStatus} = require('../controllers/hoaAdmin/amenityController');
 const { getComplaints, updateComplaintStatus, addAdminComment } = require('../controllers/hoaAdmin/complaintController');
 const { getPayments, updatePaymentStatus, getPaymentsByDate, generateMonthlyInvoices, getCommunityInvoices } = require('../controllers/hoaAdmin/paymentController');
+const { createExpense, getExpenses, deleteExpense } = require('../controllers/hoaAdmin/expenseController');
 const { createPoll, getPolls} = require('../controllers/hoaAdmin/pollController');
 const { uploadDocument, deleteDocument, getDocuments } = require('../controllers/hoaAdmin/documentController');
 const {getNotification, sendNotification, createNotification} = require('../controllers/hoaAdmin/notificationController');
@@ -50,6 +52,11 @@ router.put('/updatepaymentstatus/:id', protect, authorizeRoles("admin"), updateP
 router.get('/search',protect,authorizeRoles("admin") ,getPaymentsByDate);
 router.post('/invoices/generate', protect, authorizeRoles("admin"), generateMonthlyInvoices);
 router.get('/invoices', protect, authorizeRoles("admin"), getCommunityInvoices);
+
+// Expenses
+router.post('/expenses', protect, authorizeRoles("admin"), expenseUpload.single('invoice'), createExpense);
+router.get('/expenses', protect, authorizeRoles("admin"), getExpenses);
+router.delete('/expenses/:id', protect, authorizeRoles("admin"), deleteExpense);
 
 // Polls
 router.post('/addpoll', protect, authorizeRoles("admin"), createPoll);

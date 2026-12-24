@@ -24,10 +24,12 @@ import Documents from "./pages/admin/Documents";
 import Meetings from "./pages/admin/Meetings";
 import Polls from "./pages/admin/Polls";
 import Notification from "./pages/admin/SendNotification";
+import Expenses from "./pages/admin/Expenses";
 
 // Resident Pages
 import ResidentDashboard from "./pages/Resident/ResidentDashboard";
 import AddPayment from "./pages/Resident/Payment";
+import FinancialLedger from "./pages/Resident/FinancialLedger";
 import DisplayAnnouncement from "./pages/Resident/Announcements";
 import UseAmenities from "./pages/Resident/Amenities";
 import AddComplaints from "./pages/Resident/Complaints";
@@ -92,6 +94,14 @@ const AppRoutes = () => (
       element={
         <PrivateRoute requiredRole="admin">
           <Payments />
+        </PrivateRoute>
+      }
+    />
+    <Route
+      path="/expenses"
+      element={
+        <PrivateRoute requiredRole="admin">
+          <Expenses />
         </PrivateRoute>
       }
     />
@@ -174,6 +184,14 @@ const AppRoutes = () => (
       element={
         <PrivateRoute requiredRole="resident">
           <AddPayment />
+        </PrivateRoute>
+      }
+    />
+    <Route
+      path="/financial-ledger"
+      element={
+        <PrivateRoute requiredRole="resident">
+          <FinancialLedger />
         </PrivateRoute>
       }
     />
