@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { FileText, FileSpreadsheet } from "lucide-react";
+import { downloadProtectedReport } from "../../utils/downloadReport";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
 
 const INVOICE_BADGE = {
@@ -20,6 +22,7 @@ const Payments = () => {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [exporting, setExporting] = useState("");
 
   const [searchName, setSearchName] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -116,6 +119,27 @@ const Payments = () => {
       setError(err?.response?.data?.message || "Failed to generate invoices.");
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleExportDues = async (format, scope) => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    const key = `${format}_${scope}`;
+    setError("");
+    setExporting(key);
+    try {
+      const ext = format === "excel" ? "xlsx" : "pdf";
+      const label = scope === "pending" ? "pending_dues" : "invoices_report";
+      await downloadProtectedReport(
+        `/hoaadmin/reports/invoices?format=${format}&scope=${scope}`,
+        `${label}.${ext}`,
+        token
+      );
+    } catch (err) {
+      setError(err.message || "Failed to export report.");
+    } finally {
+      setExporting("");
     }
   };
 
@@ -246,9 +270,40 @@ const Payments = () => {
 
           {/* Community Invoices Table */}
           <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
-            <h3 className="text-xl sm:text-2xl font-bold mb-5 text-slate-900 dark:text-white">
-              Community Invoices ({invoices.length})
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                Community Invoices ({invoices.length})
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={Boolean(exporting)}
+                  onClick={() => handleExportDues("pdf", "pending")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition disabled:opacity-60"
+                >
+                  <FileText className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                  {exporting === "pdf_pending" ? "Exporting..." : "Pending Dues PDF"}
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(exporting)}
+                  onClick={() => handleExportDues("excel", "pending")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-teal-600/30 bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-xs font-semibold transition disabled:opacity-60"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  {exporting === "excel_pending" ? "Exporting..." : "Pending Dues Excel"}
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(exporting)}
+                  onClick={() => handleExportDues("excel", "all")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold transition disabled:opacity-60"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  {exporting === "excel_all" ? "Exporting..." : "All Invoices Excel"}
+                </button>
+              </div>
+            </div>
             <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="min-w-[740px] w-full text-sm">
                 <thead>

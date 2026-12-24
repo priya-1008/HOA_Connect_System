@@ -12,7 +12,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, FileText, FileSpreadsheet } from "lucide-react";
+import { downloadProtectedReport } from "../../utils/downloadReport";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
 
 const CATEGORIES = [
@@ -40,6 +41,7 @@ const FinancialLedger = () => {
   const [filterCategory, setFilterCategory] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -80,17 +82,56 @@ const FinancialLedger = () => {
     return url.startsWith("http") ? url : `${API_BASE_URL}${url}`;
   };
 
+  const handleExport = async (format) => {
+    setError("");
+    setExporting(format);
+    try {
+      const ext = format === "excel" ? "xlsx" : "pdf";
+      await downloadProtectedReport(
+        `/resident/financial-ledger/export?format=${format}`,
+        `community_financial_statement.${ext}`,
+        token
+      );
+    } catch (err) {
+      setError(err.message || "Could not export financial statement.");
+    } finally {
+      setExporting("");
+    }
+  };
+
   return (
     <HOAHeaderNavbar>
       <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
         <main className="max-w-7xl mx-auto space-y-6">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Community Financial Transparency
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              Monthly income vs. expenses and live community fund balance.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Community Financial Transparency
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Monthly income vs. expenses and live community fund balance.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={Boolean(exporting)}
+                onClick={() => handleExport("pdf")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111a2e] text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold shadow-sm transition disabled:opacity-60"
+              >
+                <FileText className="w-4 h-4 text-red-600 dark:text-red-400" />
+                {exporting === "pdf" ? "Exporting PDF..." : "Export PDF"}
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(exporting)}
+                onClick={() => handleExport("excel")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs sm:text-sm font-semibold shadow-sm transition disabled:opacity-60"
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                {exporting === "excel" ? "Exporting Excel..." : "Export Excel"}
+              </button>
+            </div>
           </div>
 
           {error && (
