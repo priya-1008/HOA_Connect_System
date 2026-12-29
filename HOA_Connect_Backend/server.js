@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const { securityHeaders, createRateLimiter } = require('./middleware/securityMiddleware');
+const { startBillingCron } = require('./utils/billingAutomation');
 
 const authRoutes = require('./routes/authRoute');
 const dashboardRoutes = require('./routes/dashboardRoute');
@@ -15,6 +16,12 @@ const residentRoutes = require('./routes/residentRoute');
 
 const app = express();
 connectDB();
+
+if (process.env.ENABLE_BILLING_CRON === 'true') {
+  startBillingCron();
+} else {
+  console.log('[BillingCron] Disabled (set ENABLE_BILLING_CRON=true to enable daily scheduler).');
+}
 
 // Trust proxy headers when hosted behind Render/Railway/Nginx
 app.set('trust proxy', 1);
