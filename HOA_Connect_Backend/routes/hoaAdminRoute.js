@@ -11,7 +11,7 @@ const { createAnnouncement, getAnnouncements } = require('../controllers/hoaAdmi
 const { createResident, deleteResident, getResidents, updateResident, updateResidentApproval } = require('../controllers/hoaAdmin/residentController');
 const {getAmenities, updateAmenity, getAmenityById, getAmenityBookings, updateBookingStatus} = require('../controllers/hoaAdmin/amenityController');
 const { getComplaints, updateComplaintStatus, addAdminComment } = require('../controllers/hoaAdmin/complaintController');
-const { getPayments, updatePaymentStatus, getPaymentsByDate, generateMonthlyInvoices, getCommunityInvoices } = require('../controllers/hoaAdmin/paymentController');
+const { getPayments, updatePaymentStatus, getPaymentsByDate, generateMonthlyInvoices, getCommunityInvoices, getBillingConfig, saveBillingConfig, runAutoBillingNow } = require('../controllers/hoaAdmin/paymentController');
 const { createExpense, getExpenses, deleteExpense } = require('../controllers/hoaAdmin/expenseController');
 const { exportFinancialStatement, exportInvoicesDues } = require('../controllers/hoaAdmin/exportController');
 const { createPoll, getPolls} = require('../controllers/hoaAdmin/pollController');
@@ -53,6 +53,9 @@ router.put('/updatepaymentstatus/:id', protect, authorizeRoles("admin"), updateP
 router.get('/search',protect,authorizeRoles("admin") ,getPaymentsByDate);
 router.post('/invoices/generate', protect, authorizeRoles("admin"), generateMonthlyInvoices);
 router.get('/invoices', protect, authorizeRoles("admin"), getCommunityInvoices);
+router.get('/billing-config', protect, authorizeRoles("admin"), getBillingConfig);
+router.put('/billing-config', protect, authorizeRoles("admin"), saveBillingConfig);
+router.post('/billing-config/run-now', protect, authorizeRoles("admin"), runAutoBillingNow);
 
 // Expenses
 router.post('/expenses', protect, authorizeRoles("admin"), expenseUpload.single('invoice'), createExpense);

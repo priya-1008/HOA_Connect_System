@@ -1,7 +1,10 @@
 const Payment = require('../../models/Payment');
 const Invoice = require('../../models/Invoice');
-const User = require('../../models/User');
-const Notification = require('../../models/Notification');
+const BillingConfig = require('../../models/BillingConfig');
+const {
+  issueInvoicesForCommunity,
+  runAutoBillingJob,
+} = require('../../utils/billingAutomation');
 
 exports.getPayments = async (req, res) => {
   try {
@@ -93,63 +96,147 @@ exports.generateMonthlyInvoices = async (req, res) => {
       return res.status(400).json({ message: "Amount must be greater than 0" });
     }
 
-    const residents = await User.find({
-      community: communityId,
-      role: "resident",
-      $or: [{ approvalStatus: "approved" }, { approvalStatus: { $exists: false } }],
-    }).select("_id name email");
+    const result = await issueInvoicesForCommunity({
+      communityId,
+      title,
+      billType,
+      amount: numericAmount,
+      lateFee,
+      dueDate,
+      billingMonth,
+      createdBy: req.user._id,
+      sendEmailAlert: false,
+    });
 
-    if (residents.length === 0) {
+    if (result.totalResidents === 0) {
       return res.status(404).json({ message: "No approved residents found in this community" });
     }
 
-    const existing = await Invoice.find({
-      community: communityId,
-      billingMonth,
-      billType,
-      user: { $in: residents.map((r) => r._id) },
-    }).select("user");
-
-    const existingUserSet = new Set(existing.map((e) => e.user.toString()));
-    const targetResidents = residents.filter((r) => !existingUserSet.has(r._id.toString()));
-
-    if (targetResidents.length === 0) {
+    if (result.createdCount === 0) {
       return res.status(400).json({
         message: `Invoices for ${billingMonth} (${billType}) have already been generated for all residents.`,
       });
     }
 
-    const docs = targetResidents.map((r) => ({
-      title: title.trim(),
-      billType,
-      amount: numericAmount,
-      lateFee: Number(lateFee) || 0,
-      dueDate: new Date(dueDate),
-      billingMonth,
-      status: "unpaid",
-      community: communityId,
-      user: r._id,
-      createdBy: req.user._id,
-    }));
-
-    const created = await Invoice.insertMany(docs);
-
-    await Notification.create({
-      title: `New Bill: ${title.trim()}`,
-      message: `A ${billType} invoice of ₹${numericAmount} for ${billingMonth} is due by ${new Date(dueDate).toLocaleDateString()}.`,
-      type: "payment",
-      community: communityId,
-      recipients: targetResidents.map((r) => r._id),
-      createdBy: req.user._id,
-    });
-
     res.status(201).json({
       success: true,
-      message: `Generated ${created.length} invoice(s) successfully.`,
-      count: created.length,
+      message: `Generated ${result.createdCount} invoice(s) successfully.`,
+      count: result.createdCount,
     });
   } catch (err) {
     res.status(500).json({ message: "Failed to generate invoices", error: err.message });
+  }
+};
+
+exports.getBillingConfig = async (req, res) => {
+  try {
+    const communityId = req.user.community;
+    const config = await BillingConfig.findOne({ community: communityId });
+
+    res.status(200).json({
+      success: true,
+      config: config || {
+        community: communityId,
+        autoGenerateEnabled: false,
+        title: "Monthly Maintenance",
+        billType: "maintenance",
+        amount: 2000,
+        lateFee: 100,
+        generationDay: 1,
+        dueDaysAfterGeneration: 10,
+        sendReminders: true,
+        reminderDaysBeforeDue: 3,
+        lastGeneratedMonth: "",
+        lastRunAt: null,
+        lastOverdueCheckAt: null,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to load billing settings", error: err.message });
+  }
+};
+
+exports.saveBillingConfig = async (req, res) => {
+  try {
+    const communityId = req.user.community;
+    const {
+      autoGenerateEnabled = false,
+      title = "Monthly Maintenance",
+      billType = "maintenance",
+      amount,
+      lateFee = 0,
+      generationDay = 1,
+      dueDaysAfterGeneration = 10,
+      sendReminders = true,
+      reminderDaysBeforeDue = 3,
+    } = req.body || {};
+
+    const numAmount = Number(amount);
+    const numLateFee = Number(lateFee) || 0;
+    const numGenDay = Number(generationDay);
+    const numDueDays = Number(dueDaysAfterGeneration);
+    const numReminderDays = Number(reminderDaysBeforeDue);
+
+    if (!Number.isFinite(numAmount) || numAmount <= 0) {
+      return res.status(400).json({ message: "Default billing amount must be greater than 0." });
+    }
+    if (!Number.isInteger(numGenDay) || numGenDay < 1 || numGenDay > 28) {
+      return res.status(400).json({ message: "Generation day must be between 1 and 28." });
+    }
+    if (!Number.isInteger(numDueDays) || numDueDays < 1 || numDueDays > 28) {
+      return res.status(400).json({ message: "Due days after generation must be between 1 and 28." });
+    }
+
+    const config = await BillingConfig.findOneAndUpdate(
+      { community: communityId },
+      {
+        community: communityId,
+        autoGenerateEnabled: Boolean(autoGenerateEnabled),
+        title: String(title || "Monthly Maintenance").trim(),
+        billType,
+        amount: numAmount,
+        lateFee: Math.max(0, numLateFee),
+        generationDay: numGenDay,
+        dueDaysAfterGeneration: numDueDays,
+        sendReminders: Boolean(sendReminders),
+        reminderDaysBeforeDue: Math.min(14, Math.max(1, numReminderDays || 3)),
+        updatedBy: req.user._id,
+      },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Automated billing schedule saved.",
+      config,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to save billing settings", error: err.message });
+  }
+};
+
+exports.runAutoBillingNow = async (req, res) => {
+  try {
+    const communityId = req.user.community;
+    const config = await BillingConfig.findOne({ community: communityId });
+    if (!config) {
+      return res.status(400).json({
+        message: "Please save your Auto-Billing schedule settings before running manually.",
+      });
+    }
+
+    const [result] = await runAutoBillingJob({
+      targetCommunityId: communityId,
+      forceGenerate: true,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: `Auto-billing run complete: ${result.generated.createdCount} invoice(s) created, ${result.overdueUpdated} marked overdue, ${result.remindersSent} reminder(s) sent.`,
+      result,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to run automated billing", error: err.message });
   }
 };
 

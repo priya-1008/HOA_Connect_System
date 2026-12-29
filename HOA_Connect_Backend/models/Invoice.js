@@ -32,6 +32,8 @@ const InvoiceSchema = new mongoose.Schema(
       ref: "Payment",
     },
     paidAt: { type: Date },
+    lastReminderSentAt: { type: Date },
+    reminderCount: { type: Number, default: 0 },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

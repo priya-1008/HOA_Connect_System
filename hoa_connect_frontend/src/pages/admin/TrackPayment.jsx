@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { API_BASE_URL } from "../../api/axios";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { FileText, FileSpreadsheet } from "lucide-react";
+import { FileText, FileSpreadsheet, Clock, Play } from "lucide-react";
 import { downloadProtectedReport } from "../../utils/downloadReport";
 import HOAHeaderNavbar from "./HOAHeaderNavbar";
 
@@ -22,7 +22,23 @@ const Payments = () => {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [savingAuto, setSavingAuto] = useState(false);
+  const [runningAuto, setRunningAuto] = useState(false);
   const [exporting, setExporting] = useState("");
+
+  const [autoConfig, setAutoConfig] = useState({
+    autoGenerateEnabled: false,
+    title: "Monthly Maintenance",
+    billType: "maintenance",
+    amount: 2000,
+    lateFee: 100,
+    generationDay: 1,
+    dueDaysAfterGeneration: 10,
+    sendReminders: true,
+    reminderDaysBeforeDue: 3,
+    lastGeneratedMonth: "",
+    lastRunAt: null,
+  });
 
   const [searchName, setSearchName] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -49,11 +65,14 @@ const Payments = () => {
     if (!token) return;
     setLoading(true);
     try {
-      const [payRes, invRes] = await Promise.all([
+      const [payRes, invRes, cfgRes] = await Promise.all([
         axios.get(`${API_BASE_URL}/hoaadmin/getpayments`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
         axios.get(`${API_BASE_URL}/hoaadmin/invoices`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_BASE_URL}/hoaadmin/billing-config`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -61,6 +80,9 @@ const Payments = () => {
       setPayments(pList);
       setFilteredPayments(pList);
       setInvoices(invRes.data?.invoices || []);
+      if (cfgRes.data?.config) {
+        setAutoConfig((prev) => ({ ...prev, ...cfgRes.data.config }));
+      }
     } catch {
       setError("Could not load payments or invoices.");
     } finally {
@@ -143,10 +165,226 @@ const Payments = () => {
     }
   };
 
+  const handleSaveAutoConfig = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem("token");
+    setError("");
+    setSuccess("");
+    setSavingAuto(true);
+    try {
+      const res = await axios.put(
+        `${API_BASE_URL}/hoaadmin/billing-config`,
+        autoConfig,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.data?.config) setAutoConfig((prev) => ({ ...prev, ...res.data.config }));
+      setSuccess(res.data?.message || "Auto-billing schedule saved.");
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to save billing schedule.");
+    } finally {
+      setSavingAuto(false);
+    }
+  };
+
+  const handleRunAutoNow = async () => {
+    const token = localStorage.getItem("token");
+    setError("");
+    setSuccess("");
+    setRunningAuto(true);
+    try {
+      const res = await axios.post(
+        `${API_BASE_URL}/hoaadmin/billing-config/run-now`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setSuccess(res.data?.message || "Auto-billing run completed.");
+      await fetchAll();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to run automated billing.");
+    } finally {
+      setRunningAuto(false);
+    }
+  };
+
   return (
     <HOAHeaderNavbar>
       <div className="min-h-full bg-[#f4f7f9] dark:bg-[#0b1220] p-4 sm:p-6 lg:p-8">
         <main className="max-w-7xl mx-auto space-y-6">
+          {(error || success) && (
+            <div
+              className={`px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
+                error
+                  ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
+                  : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
+              }`}
+            >
+              {error || success}
+            </div>
+          )}
+
+          {/* Automated Monthly Billing Schedule (Cron) Card */}
+          <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <Clock className="w-5 h-5 text-[#0f766e] dark:text-teal-300" />
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    Automated Monthly Billing Schedule
+                  </h2>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                      autoConfig.autoGenerateEnabled
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                    }`}
+                  >
+                    {autoConfig.autoGenerateEnabled ? "Active (Daily 8:00 AM Cron)" : "Paused"}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  Automatically generate monthly invoices, mark overdue bills, and email reminders.
+                  {autoConfig.lastRunAt ? ` Last run: ${formatDate(autoConfig.lastRunAt)}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={runningAuto}
+                onClick={handleRunAutoNow}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#0f766e] text-[#0f766e] dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs sm:text-sm font-semibold transition disabled:opacity-60"
+              >
+                <Play className="w-4 h-4" />
+                {runningAuto ? "Running..." : "Run Auto-Billing Now"}
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSaveAutoConfig}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Invoice Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={autoConfig.title}
+                  onChange={(e) => setAutoConfig({ ...autoConfig, title: e.target.value })}
+                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Default Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={autoConfig.amount}
+                  onChange={(e) => setAutoConfig({ ...autoConfig, amount: e.target.value })}
+                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Late Fee (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={autoConfig.lateFee}
+                  onChange={(e) => setAutoConfig({ ...autoConfig, lateFee: e.target.value })}
+                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Monthly Day (1–28)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="28"
+                  required
+                  value={autoConfig.generationDay}
+                  onChange={(e) => setAutoConfig({ ...autoConfig, generationDay: e.target.value })}
+                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Due After (Days)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="28"
+                  required
+                  value={autoConfig.dueDaysAfterGeneration}
+                  onChange={(e) =>
+                    setAutoConfig({ ...autoConfig, dueDaysAfterGeneration: e.target.value })
+                  }
+                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Remind Before Due (Days)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="14"
+                  value={autoConfig.reminderDaysBeforeDue}
+                  onChange={(e) =>
+                    setAutoConfig({ ...autoConfig, reminderDaysBeforeDue: e.target.value })
+                  }
+                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#17233b] text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
+              </div>
+
+              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer pt-5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(autoConfig.autoGenerateEnabled)}
+                  onChange={(e) =>
+                    setAutoConfig({ ...autoConfig, autoGenerateEnabled: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#0f766e] rounded"
+                />
+                Enable Auto-Generate
+              </label>
+
+              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer pt-5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(autoConfig.sendReminders)}
+                  onChange={(e) =>
+                    setAutoConfig({ ...autoConfig, sendReminders: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#0f766e] rounded"
+                />
+                Auto Overdue Reminders
+              </label>
+
+              <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={savingAuto}
+                  className="w-full sm:w-auto px-5 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-sm font-semibold shadow-sm transition disabled:opacity-60"
+                >
+                  {savingAuto ? "Saving..." : "Save Schedule"}
+                </button>
+              </div>
+            </form>
+          </section>
+
           {/* Generate Monthly Bills Card */}
           <section className="w-full bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
             <h2 className="text-xl sm:text-2xl font-bold mb-1 text-slate-900 dark:text-white tracking-tight">
@@ -155,18 +393,6 @@ const Payments = () => {
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
               Issue monthly maintenance or event bills to all approved residents at once.
             </p>
-
-            {(error || success) && (
-              <div
-                className={`mb-5 px-4 py-2.5 rounded-xl text-center font-semibold text-sm ${
-                  error
-                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
-                    : "bg-teal-50 dark:bg-teal-950/50 text-[#0f766e] dark:text-teal-300 border border-teal-200 dark:border-teal-800"
-                }`}
-              >
-                {error || success}
-              </div>
-            )}
 
             <form
               onSubmit={handleGenerateInvoices}
